@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi álbum de cartas</title>
+<meta name="theme-color" content="#f8f6f1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#1b1916);--stage:light-dark(#ece7df,#13110f);--card:light-dark(#fff,#26231f);--ink:light-dark(#201d19,#f3efe8);--mute:light-dark(#645d53,#b3aa9d);--line:light-dark(#d8d0c4,#403a33);--soft:light-dark(#ece7df,#2d2924);--ac:light-dark(#965610,#e0a050);--acink:light-dark(#fff,#201505);--red:light-dark(#b3202c,#ff8c93)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+.w{max-width:1120px;margin:0 auto;padding:0 16px}.w.full{max-width:none;padding:0}
+#top{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
+#top b{font-size:18px;margin-right:auto}#top label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}#top select{width:auto}
+header .w:not(.full){padding-top:24px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.08;margin:0;overflow-wrap:anywhere}
+h2{font-size:21px;line-height:1.2;margin:28px 0 12px}
+header p{margin:6px 0 0;color:var(--mute)}header p b{color:var(--ink)}
+nav{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 2px;text-decoration:none;color:var(--mute);font-size:14px;font-weight:600}
+nav a[aria-current]{color:var(--ac);box-shadow:inset 0 3px}
+svg.i,nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;display:block}
+.b{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.b.p,.b[aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.b.d{color:var(--red)}.b.s{width:44px;padding:0}
+.b:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+input:not([type=checkbox]):not([type=radio]):not([type=color]),select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;width:100%}
+.f{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0}
+label.l{display:grid;gap:4px;font-weight:600;font-size:15px}
+.m{color:var(--mute)}
+.albs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin:22px 0}
+.alb{color:var(--ink);text-decoration:none;text-align:left;border:0;background:none;padding:0}
+.alb .cov{display:block;aspect-ratio:4/5;border-radius:4px 12px 12px 4px;border:5px solid var(--card);box-shadow:0 1px 5px #0004;position:relative;overflow:hidden}
+.alb .cov::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,#0005,#0001)}
+.alb b{display:block;margin-top:8px;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.alb i{font-style:normal;font-size:15px;color:var(--mute)}
+.alb .cov.new{border:2px dashed var(--mute);box-shadow:none;display:grid;place-content:center;color:var(--mute)}.cov.new::before{display:none}
+.bar{display:block;height:8px;background:var(--soft);margin-top:6px;border-radius:4px;overflow:hidden}.bar span{display:block;height:100%;background:var(--ac)}
+/* planificador */
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tb .bc{flex:1 1 180px;font-weight:600;overflow-wrap:anywhere}.tb .bc a{color:var(--mute)}
+.tb .grp{display:flex;gap:6px;align-items:center}.tb .grp select{width:auto}.tb .end{flex:1 1 180px;justify-content:flex-end}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px}.seg button{border:0;background:none;min-height:38px;padding:4px 13px;border-radius:7px;font-weight:600;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0003}
+.plan{display:grid;grid-template-columns:minmax(0,1fr)}
+.tools{display:flex;gap:8px;padding:8px 12px}
+.stage{background:var(--stage);padding:14px 10px}
+.frame{background:var(--card);padding:7px;border-radius:14px;margin:auto;max-width:min(100%,calc((100dvh - 250px)*var(--k)));box-shadow:0 1px 4px #0002}
+.binder{display:flex;border-radius:9px;background-size:cover;background-position:center;overflow:hidden}
+.sheet{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(4px,.9cqw,12px);padding:clamp(6px,1.2cqw,16px);align-content:start}
+.sheet+.sheet{margin-left:12px;box-shadow:-12px 0 0 #0003,-18px 0 14px -6px #0005}
+.stage{container-type:inline-size}
+.pk{aspect-ratio:63/88;border:0;padding:0;border-radius:5px;background:#29313fa8;color:#fff;position:relative;overflow:hidden;display:grid;place-content:center;text-align:center;font-size:14px;line-height:1.15}
+div.pk{opacity:.45}
+.pk .t{padding:2px;overflow-wrap:anywhere}.pk .t strong{display:block;font-size:16px}
+.x5 .pk .t em{display:none}.pk em{font-style:normal}
+@container(max-width:560px){.x4 .pk .t em{display:none}}
+.pk img,.c img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.pk.no img{filter:grayscale(1);opacity:.35}
+button.pk:not(.has):hover{background:#29313fd0}
+.pk.sel{outline:4px solid var(--ac);outline-offset:1px;overflow:visible}.pk.over{outline:3px dashed #fff}
+.q{position:absolute;right:3px;top:3px;min-width:26px;padding:1px 6px;border-radius:5px;background:#fff;color:#201d19;font-weight:700;font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+aside{padding:4px 16px 24px}aside section{padding:14px 0;border-bottom:1px solid var(--line)}aside h2{font-size:16px;margin:0 0 8px}aside p{margin:6px 0 0}
+.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lay .b{padding:4px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button,.sw input{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);padding:0;background:none}.sw button[aria-pressed=true]{outline:3px solid var(--ac);outline-offset:1px}
+.pr{position:absolute;right:3px;bottom:3px;padding:0 5px;border-radius:4px;background:#1b1916d9;color:#fff;font-size:12px;font-weight:600;line-height:18px}
+@container(max-width:560px){.x4 .pr,.x5 .pr{font-size:11px;padding:0 3px;line-height:16px}}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px}.pager select{width:auto}.pager svg{flex:none}.alb{align-self:start}@media(max-width:600px){.pager svg{display:none}.pager .b{padding:8px 12px}}
+.frame{position:relative}.flip{position:absolute;inset:0;perspective:2200px;pointer-events:none;z-index:3}.face{position:absolute;overflow:hidden;display:flex}.leaf{backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 22px #0006}.leaf.L{transform-origin:0 50%}.leaf.R{transform-origin:100% 50%}
+.tot{display:block;margin-top:6px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}
+input.money{font-weight:700;font-size:20px!important}
+.dest{margin-top:18px;max-width:420px}
+.ln{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:end}.ln a{grid-column:1/-1;color:inherit;font-size:15px}.cnt{display:flex;gap:6px;align-items:center}.cnt .b{width:44px;padding:0;font-size:20px}.cnt output{flex:1;text-align:center;font-weight:700}.my{font-size:14px}.my span{display:block}h2.h{font-size:17px;margin:14px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;margin:16px 0}
+@media(min-width:700px){.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.cw{position:relative}
+.c{width:100%;border:0;background:none;padding:0;text-align:left;display:block}
+.c .im{display:grid;place-content:center;position:relative;aspect-ratio:63/88;background:var(--soft);border-radius:6px;overflow:hidden;text-align:center;font-size:14px;padding:6px}
+.c b{display:block;margin-top:6px;line-height:1.2;overflow-wrap:anywhere}.c small{font-size:14px;color:var(--mute);display:block}
+.add{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:9px;border:0;background:var(--ac);color:var(--acink);font-size:24px;font-weight:700;line-height:1;box-shadow:0 1px 4px #0006}
+.rar{display:grid;gap:2px}.rar button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;min-height:44px}.rar button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ac)}.rar .bar{grid-column:1/-1;margin:0}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dl{padding:18px}.dl h2{margin:0 0 4px}
+.dc{display:grid;gap:18px}.ph{position:relative;aspect-ratio:63/88;width:min(220px,60vw);margin:auto;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-content:center;text-align:center;color:var(--mute)}.ph img{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:640px){.dc{grid-template-columns:260px 1fr}.ph{width:100%;margin:0}}
+.st{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.st div:last-child{display:flex;align-items:center;gap:8px}.st .b{width:44px;padding:0;font-size:20px}.st output{min-width:1.6em;text-align:center;font-weight:700;font-size:18px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--ac)}
+#toast{position:fixed;z-index:9;left:0;right:0;margin:auto;width:fit-content;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw;font-weight:600}#toast:empty{display:none}
+.box{border-top:1px solid var(--line);padding:4px 0 16px;max-width:68ch}
+@media(max-width:859px){.wideonly{display:none!important}}
+@media(min-width:860px){body{padding-bottom:0}#app:not(.full){padding-bottom:40px}#top{padding-right:20px}nav{position:absolute;inset:0 0 auto;display:flex;justify-content:center;border:0;background:none;padding:0;width:fit-content;margin:auto}nav a{grid-auto-flow:column;align-items:center;gap:8px;padding:18px 16px;font-size:16px}nav a[aria-current]{box-shadow:inset 0 -3px}
+.f{grid-template-columns:2fr 2fr 1fr auto;align-items:end}#toast{bottom:28px}
+.plan.ed{grid-template-columns:60px minmax(0,1fr) 300px}.tools{flex-direction:column;padding:12px 8px}.stage{min-height:calc(100dvh - 124px);padding:16px;display:grid;align-content:center}.frame{width:100%}aside{border-left:1px solid var(--line);max-height:calc(100dvh - 124px);overflow-y:auto}}
+</style></head><body>
+<div id="top"><b>Mi álbum</b><label>Idioma de las cartas<select data-c="lang" id="lang"><option value="es">Español</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-cn">简体中文</option><option value="zh-tw">繁體中文</option></select></label></div>
+<nav aria-label="Secciones">
+<a href="#/"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 3v18"/></svg>Álbumes</a>
+<a href="#/buscar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>Buscar</a>
+<a href="#/copia"><svg viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Copia</a>
+</nav>
+<header><div class="w" id="hd"></div></header>
+<main class="w" id="app"></main>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+const DEX=["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill", "Pidgey", "Pidgeotto", "Pidgeot", "Rattata", "Raticate", "Spearow", "Fearow", "Ekans", "Arbok", "Pikachu", "Raichu", "Sandshrew", "Sandslash", "Nidoran♀", "Nidorina", "Nidoqueen", "Nidoran♂", "Nidorino", "Nidoking", "Clefairy", "Clefable", "Vulpix", "Ninetales", "Jigglypuff", "Wigglytuff", "Zubat", "Golbat", "Oddish", "Gloom", "Vileplume", "Paras", "Parasect", "Venonat", "Venomoth", "Diglett", "Dugtrio", "Meowth", "Persian", "Psyduck", "Golduck", "Mankey", "Primeape", "Growlithe", "Arcanine", "Poliwag", "Poliwhirl", "Poliwrath", "Abra", "Kadabra", "Alakazam", "Machop", "Machoke", "Machamp", "Bellsprout", "Weepinbell", "Victreebel", "Tentacool", "Tentacruel", "Geodude", "Graveler", "Golem", "Ponyta", "Rapidash", "Slowpoke", "Slowbro", "Magnemite", "Magneton", "Farfetch’d", "Doduo", "Dodrio", "Seel", "Dewgong", "Grimer", "Muk", "Shellder", "Cloyster", "Gastly", "Haunter", "Gengar", "Onix", "Drowzee", "Hypno", "Krabby", "Kingler", "Voltorb", "Electrode", "Exeggcute", "Exeggutor", "Cubone", "Marowak", "Hitmonlee", "Hitmonchan", "Lickitung", "Koffing", "Weezing", "Rhyhorn", "Rhydon", "Chansey", "Tangela", "Kangaskhan", "Horsea", "Seadra", "Goldeen", "Seaking", "Staryu", "Starmie", "Mr. Mime", "Scyther", "Jynx", "Electabuzz", "Magmar", "Pinsir", "Tauros", "Magikarp", "Gyarados", "Lapras", "Ditto", "Eevee", "Vaporeon", "Jolteon", "Flareon", "Porygon", "Omanyte", "Omastar", "Kabuto", "Kabutops", "Aerodactyl", "Snorlax", "Articuno", "Zapdos", "Moltres", "Dratini", "Dragonair", "Dragonite", "Mewtwo", "Mew", "Chikorita", "Bayleef", "Meganium", "Cyndaquil", "Quilava", "Typhlosion", "Totodile", "Croconaw", "Feraligatr", "Sentret", "Furret", "Hoothoot", "Noctowl", "Ledyba", "Ledian", "Spinarak", "Ariados", "Crobat", "Chinchou", "Lanturn", "Pichu", "Cleffa", "Igglybuff", "Togepi", "Togetic", "Natu", "Xatu", "Mareep", "Flaaffy", "Ampharos", "Bellossom", "Marill", "Azumarill", "Sudowoodo", "Politoed", "Hoppip", "Skiploom", "Jumpluff", "Aipom", "Sunkern", "Sunflora", "Yanma", "Wooper", "Quagsire", "Espeon", "Umbreon", "Murkrow", "Slowking", "Misdreavus", "Unown", "Wobbuffet", "Girafarig", "Pineco", "Forretress", "Dunsparce", "Gligar", "Steelix", "Snubbull", "Granbull", "Qwilfish", "Scizor", "Shuckle", "Heracross", "Sneasel", "Teddiursa", "Ursaring", "Slugma", "Magcargo", "Swinub", "Piloswine", "Corsola", "Remoraid", "Octillery", "Delibird", "Mantine", "Skarmory", "Houndour", "Houndoom", "Kingdra", "Phanpy", "Donphan", "Porygon2", "Stantler", "Smeargle", "Tyrogue", "Hitmontop", "Smoochum", "Elekid", "Magby", "Miltank", "Blissey", "Raikou", "Entei", "Suicune", "Larvitar", "Pupitar", "Tyranitar", "Lugia", "Ho-Oh", "Celebi", "Treecko", "Grovyle", "Sceptile", "Torchic", "Combusken", "Blaziken", "Mudkip", "Marshtomp", "Swampert", "Poochyena", "Mightyena", "Zigzagoon", "Linoone", "Wurmple", "Silcoon", "Beautifly", "Cascoon", "Dustox", "Lotad", "Lombre", "Ludicolo", "Seedot", "Nuzleaf", "Shiftry", "Taillow", "Swellow", "Wingull", "Pelipper", "Ralts", "Kirlia", "Gardevoir", "Surskit", "Masquerain", "Shroomish", "Breloom", "Slakoth", "Vigoroth", "Slaking", "Nincada", "Ninjask", "Shedinja", "Whismur", "Loudred", "Exploud", "Makuhita", "Hariyama", "Azurill", "Nosepass", "Skitty", "Delcatty", "Sableye", "Mawile", "Aron", "Lairon", "Aggron", "Meditite", "Medicham", "Electrike", "Manectric", "Plusle", "Minun", "Volbeat", "Illumise", "Roselia", "Gulpin", "Swalot", "Carvanha", "Sharpedo", "Wailmer", "Wailord", "Numel", "Camerupt", "Torkoal", "Spoink", "Grumpig", "Spinda", "Trapinch", "Vibrava", "Flygon", "Cacnea", "Cacturne", "Swablu", "Altaria", "Zangoose", "Seviper", "Lunatone", "Solrock", "Barboach", "Whiscash", "Corphish", "Crawdaunt", "Baltoy", "Claydol", "Lileep", "Cradily", "Anorith", "Armaldo", "Feebas", "Milotic", "Castform", "Kecleon", "Shuppet", "Banette", "Duskull", "Dusclops", "Tropius", "Chimecho", "Absol", "Wynaut", "Snorunt", "Glalie", "Spheal", "Sealeo", "Walrein", "Clamperl", "Huntail", "Gorebyss", "Relicanth", "Luvdisc", "Bagon", "Shelgon", "Salamence", "Beldum", "Metang", "Metagross", "Regirock", "Regice", "Registeel", "Latias", "Latios", "Kyogre", "Groudon", "Rayquaza", "Jirachi", "Deoxys", "Turtwig", "Grotle", "Torterra", "Chimchar", "Monferno", "Infernape", "Piplup", "Prinplup", "Empoleon", "Starly", "Staravia", "Staraptor", "Bidoof", "Bibarel", "Kricketot", "Kricketune", "Shinx", "Luxio", "Luxray", "Budew", "Roserade", "Cranidos", "Rampardos", "Shieldon", "Bastiodon", "Burmy", "Wormadam", "Mothim", "Combee", "Vespiquen", "Pachirisu", "Buizel", "Floatzel", "Cherubi", "Cherrim", "Shellos", "Gastrodon", "Ambipom", "Drifloon", "Drifblim", "Buneary", "Lopunny", "Mismagius", "Honchkrow", "Glameow", "Purugly", "Chingling", "Stunky", "Skuntank", "Bronzor", "Bronzong", "Bonsly", "Mime Jr.", "Happiny", "Chatot", "Spiritomb", "Gible", "Gabite", "Garchomp", "Munchlax", "Riolu", "Lucario", "Hippopotas", "Hippowdon", "Skorupi", "Drapion", "Croagunk", "Toxicroak", "Carnivine", "Finneon", "Lumineon", "Mantyke", "Snover", "Abomasnow", "Weavile", "Magnezone", "Lickilicky", "Rhyperior", "Tangrowth", "Electivire", "Magmortar", "Togekiss", "Yanmega", "Leafeon", "Glaceon", "Gliscor", "Mamoswine", "Porygon-Z", "Gallade", "Probopass", "Dusknoir", "Froslass", "Rotom", "Uxie", "Mesprit", "Azelf", "Dialga", "Palkia", "Heatran", "Regigigas", "Giratina", "Cresselia", "Phione", "Manaphy", "Darkrai", "Shaymin", "Arceus", "Victini", "Snivy", "Servine", "Serperior", "Tepig", "Pignite", "Emboar", "Oshawott", "Dewott", "Samurott", "Patrat", "Watchog", "Lillipup", "Herdier", "Stoutland", "Purrloin", "Liepard", "Pansage", "Simisage", "Pansear", "Simisear", "Panpour", "Simipour", "Munna", "Musharna", "Pidove", "Tranquill", "Unfezant", "Blitzle", "Zebstrika", "Roggenrola", "Boldore", "Gigalith", "Woobat", "Swoobat", "Drilbur", "Excadrill", "Audino", "Timburr", "Gurdurr", "Conkeldurr", "Tympole", "Palpitoad", "Seismitoad", "Throh", "Sawk", "Sewaddle", "Swadloon", "Leavanny", "Venipede", "Whirlipede", "Scolipede", "Cottonee", "Whimsicott", "Petilil", "Lilligant", "Basculin", "Sandile", "Krokorok", "Krookodile", "Darumaka", "Darmanitan", "Maractus", "Dwebble", "Crustle", "Scraggy", "Scrafty", "Sigilyph", "Yamask", "Cofagrigus", "Tirtouga", "Carracosta", "Archen", "Archeops", "Trubbish", "Garbodor", "Zorua", "Zoroark", "Minccino", "Cinccino", "Gothita", "Gothorita", "Gothitelle", "Solosis", "Duosion", "Reuniclus", "Ducklett", "Swanna", "Vanillite", "Vanillish", "Vanilluxe", "Deerling", "Sawsbuck", "Emolga", "Karrablast", "Escavalier", "Foongus", "Amoonguss", "Frillish", "Jellicent", "Alomomola", "Joltik", "Galvantula", "Ferroseed", "Ferrothorn", "Klink", "Klang", "Klinklang", "Tynamo", "Eelektrik", "Eelektross", "Elgyem", "Beheeyem", "Litwick", "Lampent", "Chandelure", "Axew", "Fraxure", "Haxorus", "Cubchoo", "Beartic", "Cryogonal", "Shelmet", "Accelgor", "Stunfisk", "Mienfoo", "Mienshao", "Druddigon", "Golett", "Golurk", "Pawniard", "Bisharp", "Bouffalant", "Rufflet", "Braviary", "Vullaby", "Mandibuzz", "Heatmor", "Durant", "Deino", "Zweilous", "Hydreigon", "Larvesta", "Volcarona", "Cobalion", "Terrakion", "Virizion", "Tornadus", "Thundurus", "Reshiram", "Zekrom", "Landorus", "Kyurem", "Keldeo", "Meloetta", "Genesect", "Chespin", "Quilladin", "Chesnaught", "Fennekin", "Braixen", "Delphox", "Froakie", "Frogadier", "Greninja", "Bunnelby", "Diggersby", "Fletchling", "Fletchinder", "Talonflame", "Scatterbug", "Spewpa", "Vivillon", "Litleo", "Pyroar", "Flabebe", "Floette", "Florges", "Skiddo", "Gogoat", "Pancham", "Pangoro", "Furfrou", "Espurr", "Meowstic", "Honedge", "Doublade", "Aegislash", "Spritzee", "Aromatisse", "Swirlix", "Slurpuff", "Inkay", "Malamar", "Binacle", "Barbaracle", "Skrelp", "Dragalge", "Clauncher", "Clawitzer", "Helioptile", "Heliolisk", "Tyrunt", "Tyrantrum", "Amaura", "Aurorus", "Sylveon", "Hawlucha", "Dedenne", "Carbink", "Goomy", "Sliggoo", "Goodra", "Klefki", "Phantump", "Trevenant", "Pumpkaboo", "Gourgeist", "Bergmite", "Avalugg", "Noibat", "Noivern", "Xerneas", "Yveltal", "Zygarde", "Diancie", "Hoopa", "Volcanion", "Rowlet", "Dartrix", "Decidueye", "Litten", "Torracat", "Incineroar", "Popplio", "Brionne", "Primarina", "Pikipek", "Trumbeak", "Toucannon", "Yungoos", "Gumshoos", "Grubbin", "Charjabug", "Vikavolt", "Crabrawler", "Crabominable", "Oricorio", "Cutiefly", "Ribombee", "Rockruff", "Lycanroc", "Wishiwashi", "Mareanie", "Toxapex", "Mudbray", "Mudsdale", "Dewpider", "Araquanid", "Fomantis", "Lurantis", "Morelull", "Shiinotic", "Salandit", "Salazzle", "Stufful", "Bewear", "Bounsweet", "Steenee", "Tsareena", "Comfey", "Oranguru", "Passimian", "Wimpod", "Golisopod", "Sandygast", "Palossand", "Pyukumuku", "Código Cero", "Silvally", "Minior", "Komala", "Turtonator", "Togedemaru", "Mimikyu", "Bruxish", "Drampa", "Dhelmise", "Jangmo-o", "Hakamo-o", "Kommo-o", "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini", "Cosmog", "Cosmoem", "Solgaleo", "Lunala", "Nihilego", "Buzzwole", "Pheromosa", "Xurkitree", "Celesteela", "Kartana", "Guzzlord", "Necrozma", "Magearna", "Marshadow", "Poipole", "Naganadel", "Stakataka", "Blacephalon", "Zeraora", "Meltan", "Melmetal", "Grookey", "Thwackey", "Rillaboom", "Scorbunny", "Raboot", "Cinderace", "Sobble", "Drizzile", "Inteleon", "Skwovet", "Greedent", "Rookidee", "Corvisquire", "Corviknight", "Blipbug", "Dottler", "Orbeetle", "Nickit", "Thievul", "Gossifleur", "Eldegoss", "Wooloo", "Dubwool", "Chewtle", "Drednaw", "Yamper", "Boltund", "Rolycoly", "Carkol", "Coalossal", "Applin", "Flapple", "Appletun", "Silicobra", "Sandaconda", "Cramorant", "Arrokuda", "Barraskewda", "Toxel", "Toxtricity", "Sizzlipede", "Centiskorch", "Clobbopus", "Grapploct", "Sinistea", "Polteageist", "Hatenna", "Hattrem", "Hatterene", "Impidimp", "Morgrem", "Grimmsnarl", "Obstagoon", "Perrserker", "Cursola", "Sirfetch'd", "Mr. Rime", "Runerigus", "Milcery", "Alcremie", "Falinks", "Pincurchin", "Snom", "Frosmoth", "Stonjourner", "Eiscue", "Indeedee", "Morpeko", "Cufant", "Copperajah", "Dracozolt", "Arctozolt", "Dracovish", "Arctovish", "Duraludon", "Dreepy", "Drakloak", "Dragapult", "Zacian", "Zamazenta", "Eternatus", "Kubfu", "Urshifu", "Zarude", "Regieleki", "Regidrago", "Glastrier", "Spectrier", "Calyrex", "Wyrdeer", "Kleavor", "Ursaluna", "Basculegion", "Sneasler", "Overqwil", "Enamorus", "Sprigatito", "Floragato", "Meowscarada", "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval", "Lechonk", "Oinkologne", "Tarountula", "Spidops", "Nymble", "Lokix", "Pawmi", "Pawmo", "Pawmot", "Tandemaus", "Maushold", "Fidough", "Dachsbun", "Smoliv", "Dolliv", "Arboliva", "Squawkabilly", "Nacli", "Naclstack", "Garganacl", "Charcadet", "Armarouge", "Ceruledge", "Tadbulb", "Bellibolt", "Wattrel", "Kilowattrel", "Maschiff", "Mabosstiff", "Shroodle", "Grafaiai", "Bramblin", "Brambleghast", "Toedscool", "Toedscruel", "Klawf", "Capsakid", "Scovillain", "Rellor", "Rabsca", "Flittle", "Espathra", "Tinkatink", "Tinkatuff", "Tinkaton", "Wiglett", "Wugtrio", "Bombirdier", "Finizen", "Palafin", "Varoom", "Revavroom", "Cyclizar", "Orthworm", "Glimmet", "Glimmora", "Greavard", "Houndstone", "Flamigo", "Cetoddle", "Cetitan", "Veluza", "Dondozo", "Tatsugiri", "Annihilape", "Clodsire", "Farigiraf", "Dudunsparce", "Kingambit", "Colmilargo", "Colagrito", "Furioseta", "Melenaleteo", "Reptalada", "Pelarena", "Ferrodada", "Ferrosaco", "Ferropalmas", "Ferrocuello", "Ferropolilla", "Ferropúas", "Frigibax", "Arctibax", "Baxcalibur", "Gimmighoul", "Gholdengo", "Wo-Chien", "Chien-Pao", "Ting-Lu", "Chi-Yu", "Bramaluna", "Ferropaladín", "Koraidon", "Miraidon", "Ondulagua", "Ferroverdor", "Dipplin", "Poltchageist", "Sinistcha", "Okidogi", "Munkidori", "Fezandipiti", "Ogerpon", "Archaludon", "Hydrapple", "Flamariete", "Electrofuria", "Ferromole", "Ferrotesta", "Terapagos", "Pecharunt"], DEXEN=["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill", "Pidgey", "Pidgeotto", "Pidgeot", "Rattata", "Raticate", "Spearow", "Fearow", "Ekans", "Arbok", "Pikachu", "Raichu", "Sandshrew", "Sandslash", "Nidoran♀", "Nidorina", "Nidoqueen", "Nidoran♂", "Nidorino", "Nidoking", "Clefairy", "Clefable", "Vulpix", "Ninetales", "Jigglypuff", "Wigglytuff", "Zubat", "Golbat", "Oddish", "Gloom", "Vileplume", "Paras", "Parasect", "Venonat", "Venomoth", "Diglett", "Dugtrio", "Meowth", "Persian", "Psyduck", "Golduck", "Mankey", "Primeape", "Growlithe", "Arcanine", "Poliwag", "Poliwhirl", "Poliwrath", "Abra", "Kadabra", "Alakazam", "Machop", "Machoke", "Machamp", "Bellsprout", "Weepinbell", "Victreebel", "Tentacool", "Tentacruel", "Geodude", "Graveler", "Golem", "Ponyta", "Rapidash", "Slowpoke", "Slowbro", "Magnemite", "Magneton", "Farfetch'd", "Doduo", "Dodrio", "Seel", "Dewgong", "Grimer", "Muk", "Shellder", "Cloyster", "Gastly", "Haunter", "Gengar", "Onix", "Drowzee", "Hypno", "Krabby", "Kingler", "Voltorb", "Electrode", "Exeggcute", "Exeggutor", "Cubone", "Marowak", "Hitmonlee", "Hitmonchan", "Lickitung", "Koffing", "Weezing", "Rhyhorn", "Rhydon", "Chansey", "Tangela", "Kangaskhan", "Horsea", "Seadra", "Goldeen", "Seaking", "Staryu", "Starmie", "Mr. Mime", "Scyther", "Jynx", "Electabuzz", "Magmar", "Pinsir", "Tauros", "Magikarp", "Gyarados", "Lapras", "Ditto", "Eevee", "Vaporeon", "Jolteon", "Flareon", "Porygon", "Omanyte", "Omastar", "Kabuto", "Kabutops", "Aerodactyl", "Snorlax", "Articuno", "Zapdos", "Moltres", "Dratini", "Dragonair", "Dragonite", "Mewtwo", "Mew", "Chikorita", "Bayleef", "Meganium", "Cyndaquil", "Quilava", "Typhlosion", "Totodile", "Croconaw", "Feraligatr", "Sentret", "Furret", "Hoothoot", "Noctowl", "Ledyba", "Ledian", "Spinarak", "Ariados", "Crobat", "Chinchou", "Lanturn", "Pichu", "Cleffa", "Igglybuff", "Togepi", "Togetic", "Natu", "Xatu", "Mareep", "Flaaffy", "Ampharos", "Bellossom", "Marill", "Azumarill", "Sudowoodo", "Politoed", "Hoppip", "Skiploom", "Jumpluff", "Aipom", "Sunkern", "Sunflora", "Yanma", "Wooper", "Quagsire", "Espeon", "Umbreon", "Murkrow", "Slowking", "Misdreavus", "Unown", "Wobbuffet", "Girafarig", "Pineco", "Forretress", "Dunsparce", "Gligar", "Steelix", "Snubbull", "Granbull", "Qwilfish", "Scizor", "Shuckle", "Heracross", "Sneasel", "Teddiursa", "Ursaring", "Slugma", "Magcargo", "Swinub", "Piloswine", "Corsola", "Remoraid", "Octillery", "Delibird", "Mantine", "Skarmory", "Houndour", "Houndoom", "Kingdra", "Phanpy", "Donphan", "Porygon2", "Stantler", "Smeargle", "Tyrogue", "Hitmontop", "Smoochum", "Elekid", "Magby", "Miltank", "Blissey", "Raikou", "Entei", "Suicune", "Larvitar", "Pupitar", "Tyranitar", "Lugia", "Ho-Oh", "Celebi", "Treecko", "Grovyle", "Sceptile", "Torchic", "Combusken", "Blaziken", "Mudkip", "Marshtomp", "Swampert", "Poochyena", "Mightyena", "Zigzagoon", "Linoone", "Wurmple", "Silcoon", "Beautifly", "Cascoon", "Dustox", "Lotad", "Lombre", "Ludicolo", "Seedot", "Nuzleaf", "Shiftry", "Taillow", "Swellow", "Wingull", "Pelipper", "Ralts", "Kirlia", "Gardevoir", "Surskit", "Masquerain", "Shroomish", "Breloom", "Slakoth", "Vigoroth", "Slaking", "Nincada", "Ninjask", "Shedinja", "Whismur", "Loudred", "Exploud", "Makuhita", "Hariyama", "Azurill", "Nosepass", "Skitty", "Delcatty", "Sableye", "Mawile", "Aron", "Lairon", "Aggron", "Meditite", "Medicham", "Electrike", "Manectric", "Plusle", "Minun", "Volbeat", "Illumise", "Roselia", "Gulpin", "Swalot", "Carvanha", "Sharpedo", "Wailmer", "Wailord", "Numel", "Camerupt", "Torkoal", "Spoink", "Grumpig", "Spinda", "Trapinch", "Vibrava", "Flygon", "Cacnea", "Cacturne", "Swablu", "Altaria", "Zangoose", "Seviper", "Lunatone", "Solrock", "Barboach", "Whiscash", "Corphish", "Crawdaunt", "Baltoy", "Claydol", "Lileep", "Cradily", "Anorith", "Armaldo", "Feebas", "Milotic", "Castform", "Kecleon", "Shuppet", "Banette", "Duskull", "Dusclops", "Tropius", "Chimecho", "Absol", "Wynaut", "Snorunt", "Glalie", "Spheal", "Sealeo", "Walrein", "Clamperl", "Huntail", "Gorebyss", "Relicanth", "Luvdisc", "Bagon", "Shelgon", "Salamence", "Beldum", "Metang", "Metagross", "Regirock", "Regice", "Registeel", "Latias", "Latios", "Kyogre", "Groudon", "Rayquaza", "Jirachi", "Deoxys", "Turtwig", "Grotle", "Torterra", "Chimchar", "Monferno", "Infernape", "Piplup", "Prinplup", "Empoleon", "Starly", "Staravia", "Staraptor", "Bidoof", "Bibarel", "Kricketot", "Kricketune", "Shinx", "Luxio", "Luxray", "Budew", "Roserade", "Cranidos", "Rampardos", "Shieldon", "Bastiodon", "Burmy", "Wormadam", "Mothim", "Combee", "Vespiquen", "Pachirisu", "Buizel", "Floatzel", "Cherubi", "Cherrim", "Shellos", "Gastrodon", "Ambipom", "Drifloon", "Drifblim", "Buneary", "Lopunny", "Mismagius", "Honchkrow", "Glameow", "Purugly", "Chingling", "Stunky", "Skuntank", "Bronzor", "Bronzong", "Bonsly", "Mime Jr.", "Happiny", "Chatot", "Spiritomb", "Gible", "Gabite", "Garchomp", "Munchlax", "Riolu", "Lucario", "Hippopotas", "Hippowdon", "Skorupi", "Drapion", "Croagunk", "Toxicroak", "Carnivine", "Finneon", "Lumineon", "Mantyke", "Snover", "Abomasnow", "Weavile", "Magnezone", "Lickilicky", "Rhyperior", "Tangrowth", "Electivire", "Magmortar", "Togekiss", "Yanmega", "Leafeon", "Glaceon", "Gliscor", "Mamoswine", "Porygon-Z", "Gallade", "Probopass", "Dusknoir", "Froslass", "Rotom", "Uxie", "Mesprit", "Azelf", "Dialga", "Palkia", "Heatran", "Regigigas", "Giratina", "Cresselia", "Phione", "Manaphy", "Darkrai", "Shaymin", "Arceus", "Victini", "Snivy", "Servine", "Serperior", "Tepig", "Pignite", "Emboar", "Oshawott", "Dewott", "Samurott", "Patrat", "Watchog", "Lillipup", "Herdier", "Stoutland", "Purrloin", "Liepard", "Pansage", "Simisage", "Pansear", "Simisear", "Panpour", "Simipour", "Munna", "Musharna", "Pidove", "Tranquill", "Unfezant", "Blitzle", "Zebstrika", "Roggenrola", "Boldore", "Gigalith", "Woobat", "Swoobat", "Drilbur", "Excadrill", "Audino", "Timburr", "Gurdurr", "Conkeldurr", "Tympole", "Palpitoad", "Seismitoad", "Throh", "Sawk", "Sewaddle", "Swadloon", "Leavanny", "Venipede", "Whirlipede", "Scolipede", "Cottonee", "Whimsicott", "Petilil", "Lilligant", "Basculin", "Sandile", "Krokorok", "Krookodile", "Darumaka", "Darmanitan", "Maractus", "Dwebble", "Crustle", "Scraggy", "Scrafty", "Sigilyph", "Yamask", "Cofagrigus", "Tirtouga", "Carracosta", "Archen", "Archeops", "Trubbish", "Garbodor", "Zorua", "Zoroark", "Minccino", "Cinccino", "Gothita", "Gothorita", "Gothitelle", "Solosis", "Duosion", "Reuniclus", "Ducklett", "Swanna", "Vanillite", "Vanillish", "Vanilluxe", "Deerling", "Sawsbuck", "Emolga", "Karrablast", "Escavalier", "Foongus", "Amoonguss", "Frillish", "Jellicent", "Alomomola", "Joltik", "Galvantula", "Ferroseed", "Ferrothorn", "Klink", "Klang", "Klinklang", "Tynamo", "Eelektrik", "Eelektross", "Elgyem", "Beheeyem", "Litwick", "Lampent", "Chandelure", "Axew", "Fraxure", "Haxorus", "Cubchoo", "Beartic", "Cryogonal", "Shelmet", "Accelgor", "Stunfisk", "Mienfoo", "Mienshao", "Druddigon", "Golett", "Golurk", "Pawniard", "Bisharp", "Bouffalant", "Rufflet", "Braviary", "Vullaby", "Mandibuzz", "Heatmor", "Durant", "Deino", "Zweilous", "Hydreigon", "Larvesta", "Volcarona", "Cobalion", "Terrakion", "Virizion", "Tornadus", "Thundurus", "Reshiram", "Zekrom", "Landorus", "Kyurem", "Keldeo", "Meloetta", "Genesect", "Chespin", "Quilladin", "Chesnaught", "Fennekin", "Braixen", "Delphox", "Froakie", "Frogadier", "Greninja", "Bunnelby", "Diggersby", "Fletchling", "Fletchinder", "Talonflame", "Scatterbug", "Spewpa", "Vivillon", "Litleo", "Pyroar", "Flabébé", "Floette", "Florges", "Skiddo", "Gogoat", "Pancham", "Pangoro", "Furfrou", "Espurr", "Meowstic", "Honedge", "Doublade", "Aegislash", "Spritzee", "Aromatisse", "Swirlix", "Slurpuff", "Inkay", "Malamar", "Binacle", "Barbaracle", "Skrelp", "Dragalge", "Clauncher", "Clawitzer", "Helioptile", "Heliolisk", "Tyrunt", "Tyrantrum", "Amaura", "Aurorus", "Sylveon", "Hawlucha", "Dedenne", "Carbink", "Goomy", "Sliggoo", "Goodra", "Klefki", "Phantump", "Trevenant", "Pumpkaboo", "Gourgeist", "Bergmite", "Avalugg", "Noibat", "Noivern", "Xerneas", "Yveltal", "Zygarde", "Diancie", "Hoopa", "Volcanion", "Rowlet", "Dartrix", "Decidueye", "Litten", "Torracat", "Incineroar", "Popplio", "Brionne", "Primarina", "Pikipek", "Trumbeak", "Toucannon", "Yungoos", "Gumshoos", "Grubbin", "Charjabug", "Vikavolt", "Crabrawler", "Crabominable", "Oricorio", "Cutiefly", "Ribombee", "Rockruff", "Lycanroc", "Wishiwashi", "Mareanie", "Toxapex", "Mudbray", "Mudsdale", "Dewpider", "Araquanid", "Fomantis", "Lurantis", "Morelull", "Shiinotic", "Salandit", "Salazzle", "Stufful", "Bewear", "Bounsweet", "Steenee", "Tsareena", "Comfey", "Oranguru", "Passimian", "Wimpod", "Golisopod", "Sandygast", "Palossand", "Pyukumuku", "Type: Null", "Silvally", "Minior", "Komala", "Turtonator", "Togedemaru", "Mimikyu", "Bruxish", "Drampa", "Dhelmise", "Jangmo-o", "Hakamo-o", "Kommo-o", "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini", "Cosmog", "Cosmoem", "Solgaleo", "Lunala", "Nihilego", "Buzzwole", "Pheromosa", "Xurkitree", "Celesteela", "Kartana", "Guzzlord", "Necrozma", "Magearna", "Marshadow", "Poipole", "Naganadel", "Stakataka", "Blacephalon", "Zeraora", "Meltan", "Melmetal", "Grookey", "Thwackey", "Rillaboom", "Scorbunny", "Raboot", "Cinderace", "Sobble", "Drizzile", "Inteleon", "Skwovet", "Greedent", "Rookidee", "Corvisquire", "Corviknight", "Blipbug", "Dottler", "Orbeetle", "Nickit", "Thievul", "Gossifleur", "Eldegoss", "Wooloo", "Dubwool", "Chewtle", "Drednaw", "Yamper", "Boltund", "Rolycoly", "Carkol", "Coalossal", "Applin", "Flapple", "Appletun", "Silicobra", "Sandaconda", "Cramorant", "Arrokuda", "Barraskewda", "Toxel", "Toxtricity", "Sizzlipede", "Centiskorch", "Clobbopus", "Grapploct", "Sinistea", "Polteageist", "Hatenna", "Hattrem", "Hatterene", "Impidimp", "Morgrem", "Grimmsnarl", "Obstagoon", "Perrserker", "Cursola", "Sirfetch'd", "Mr. Rime", "Runerigus", "Milcery", "Alcremie", "Falinks", "Pincurchin", "Snom", "Frosmoth", "Stonjourner", "Eiscue", "Indeedee", "Morpeko", "Cufant", "Copperajah", "Dracozolt", "Arctozolt", "Dracovish", "Arctovish", "Duraludon", "Dreepy", "Drakloak", "Dragapult", "Zacian", "Zamazenta", "Eternatus", "Kubfu", "Urshifu", "Zarude", "Regieleki", "Regidrago", "Glastrier", "Spectrier", "Calyrex", "Wyrdeer", "Kleavor", "Ursaluna", "Basculegion", "Sneasler", "Overqwil", "Enamorus", "Sprigatito", "Floragato", "Meowscarada", "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval", "Lechonk", "Oinkologne", "Tarountula", "Spidops", "Nymble", "Lokix", "Pawmi", "Pawmo", "Pawmot", "Tandemaus", "Maushold", "Fidough", "Dachsbun", "Smoliv", "Dolliv", "Arboliva", "Squawkabilly", "Nacli", "Naclstack", "Garganacl", "Charcadet", "Armarouge", "Ceruledge", "Tadbulb", "Bellibolt", "Wattrel", "Kilowattrel", "Maschiff", "Mabosstiff", "Shroodle", "Grafaiai", "Bramblin", "Brambleghast", "Toedscool", "Toedscruel", "Klawf", "Capsakid", "Scovillain", "Rellor", "Rabsca", "Flittle", "Espathra", "Tinkatink", "Tinkatuff", "Tinkaton", "Wiglett", "Wugtrio", "Bombirdier", "Finizen", "Palafin", "Varoom", "Revavroom", "Cyclizar", "Orthworm", "Glimmet", "Glimmora", "Greavard", "Houndstone", "Flamigo", "Cetoddle", "Cetitan", "Veluza", "Dondozo", "Tatsugiri", "Annihilape", "Clodsire", "Farigiraf", "Dudunsparce", "Kingambit", "Great Tusk", "Scream Tail", "Brute Bonnet", "Flutter Mane", "Slither Wing", "Sandy Shocks", "Iron Treads", "Iron Bundle", "Iron Hands", "Iron Jugulis", "Iron Moth", "Iron Thorns", "Frigibax", "Arctibax", "Baxcalibur", "Gimmighoul", "Gholdengo", "Wo-Chien", "Chien-Pao", "Ting-Lu", "Chi-Yu", "Roaring Moon", "Iron Valiant", "Koraidon", "Miraidon", "Walking Wake", "Iron Leaves", "Dipplin", "Poltchageist", "Sinistcha", "Okidogi", "Munkidori", "Fezandipiti", "Ogerpon", "Archaludon", "Hydrapple", "Gouging Fire", "Raging Bolt", "Iron Boulder", "Iron Crown", "Terapagos", "Pecharunt"];
+const API='https://api.tcgdex.net/v2/';
+const $=s=>document.querySelector(s), app=$('#app'), hd=$('#hd'), dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n==null?'Sin precio':n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const VAR={normal:'Normal',holo:'Holo',reverse:'Reverse',first:'1.ª edición'};
+const COLORS=[['#b9d8ee','Azul cielo'],['#24262d','Negro'],['#a8323a','Rojo'],['#2f5fa8','Azul'],['#3f7d5a','Verde'],['#e3bf4a','Amarillo'],['#d99ab0','Rosa'],['#7a5a94','Morado']];
+const RAR={Uncommon:'Infrecuente',Ninguno:'Sin rareza',None:'Sin rareza',Common:'Común',Rare:'Rara','Double rare':'Rara Doble','Ultra Rare':'Ultra Rara','Illustration rare':'Rara Ilustración','Special illustration rare':'Rara Ilustración Especial','Secret Rare':'Rara Secreta','Hyper rare':'Rara Híper','Mega Hyper Rare':'Mega Hiper Rara','Holo Rare':'Holo Rara','Rare Holo':'Rara Holo','Radiant Rare':'Rara Radiante','ACE SPEC Rare':'Rara AS TÁCTICO','Black White Rare':'Rara Blanca y Negra','Triple Rare':'Rara Triple','Character Rare':'Rara de Personaje','Character Super Rare':'Super Rara de Personaje','Shiny rare':'Rara Variocolor','Shiny Ultra Rare':'Rara Ultra Variocolor','Classic Collection':'Colección Clásica','Rare Shining':'Rara Shining'};
+const rn=r=>S.cfg.lang!=='en'&&RAR[r]||r||'Sin rareza';
+const T=(c,k)=>S.cfg.lang==='en'&&c.en?.[k]||c[k];
+const dexName=i=>(S.cfg.lang==='en'?DEXEN:DEX)[i];
+
+/* ---------- Datos: un único objeto guardado en IndexedDB ----------
+   cards  = ficha y precio de cada carta (no dice si la tienes)
+   albums = cada álbum guarda sus propias cartas en own: {carta: [{l: idioma, v: variante, n: copias, my: tu precio}]}
+   Los álbumes libres tienen además ids: qué carta va en cada hueco.
+   Las cartas asiáticas llevan el idioma delante (ja:SV2a-006) porque son otras cartas y otros sets. */
+const WL={es:'Español',en:'Inglés',fr:'Francés',de:'Alemán',it:'Italiano',pt:'Portugués'};
+const AL={ja:'Japonés',ko:'Coreano','zh-cn':'Chino simpl.','zh-tw':'Chino trad.'}, LG={...WL,...AL};
+const CM={en:1,fr:2,de:3,es:4,it:5,'zh-cn':6,ja:7,pt:8,ko:10,'zh-tw':11}; // idiomas de Cardmarket
+const asia=l=>Object.hasOwn(AL,l), grp=()=>asia(S.cfg.lang)?S.cfg.lang:'w';
+const mk=(id,g=grp())=>g==='w'?id:g+':'+id;
+const lk=k=>{const m=/^(ja|ko|zh-cn|zh-tw):(.*)$/s.exec(k);return m?{id:m[2],g:m[1]}:{id:k,g:'w'}};
+const blank=()=>({v:2,cards:{},albums:[{id:'pokedex',name:'Pokédex nacional',kind:'pokedex',own:{},lay:'3x3',bg:{color:'#a8323a',pat:'liso'}}],cfg:{lang:'es'}});
+let S=blank(), db;
+// Versión 1: había una sola colección compartida. Se reparte: cada carta a los álbumes donde estaba y el resto a la Pokédex.
+function migrate(s){const used=new Set,ln=c=>Object.entries(c.q).map(([v,n])=>({l:'es',v,n})),C=Object.values(s.cards),put=(a,c)=>{a.own[c.id]=ln(c);used.add(c.id)};
+  for(const a of s.albums){a.own={};if(a.kind==='set'){a.g='w';C.filter(c=>c.set===a.set).forEach(c=>put(a,c))}if(a.kind==='libre')a.ids.forEach(i=>s.cards[i]&&put(a,s.cards[i]))}
+  let rest=C.filter(c=>!used.has(c.id));const dx=s.albums.filter(a=>a.kind==='pokedex');
+  if(dx.length){for(const a of dx)rest.filter(c=>c.dex.length).forEach(c=>a.own[c.id]=ln(c));rest=rest.filter(c=>!c.dex.length)}
+  if(rest.length)s.albums.push({id:uid(),name:'Cartas sin álbum',kind:'libre',lay:'3x3',bg:{color:'#24262d',pat:'liso'},ids:rest.map(c=>c.id),pages:1,own:Object.fromEntries(rest.map(c=>[c.id,ln(c)]))});
+  for(const c of C)delete c.q;s.v=2}
+// Completa y valida lo guardado y las copias restauradas
+function norm(s){const old=['#a8323a','#2f5fa8','#3f7d5a','#7a5a94','#e3bf4a','#24262d'],used=new Set;
+  for(const a of s.albums)if(a.kind==='libre')a.ids=Array.isArray(a.ids)?a.ids:[];
+  if(s.v===1)migrate(s);
+  for(const a of s.albums){const b=a.bg||{};a.id=String(a.id);a.name=String(a.name||'Álbum');if(!LAY.includes(a.lay))a.lay='3x3';
+    a.bg={color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:old[a.color]||'#b9d8ee',pat:Object.hasOwn(PAT,b.pat)?b.pat:'liso'};if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.img))a.bg.img=b.img;delete a.color;
+    const own={};for(const[k,ls]of Object.entries(a.own||{})){if(!s.cards[k]||!Array.isArray(ls))continue;
+      const g=ls.filter(x=>Object.hasOwn(LG,x.l)&&Object.hasOwn(VAR,x.v)&&Number.isInteger(x.n)&&x.n>0).map(x=>({l:x.l,v:x.v,n:x.n,...(Number.isFinite(x.my)&&x.my>=0?{my:x.my}:{})}));if(g.length){own[k]=g;used.add(k)}}a.own=own;
+    if(a.kind==='libre'){const seen=new Set;a.ids=a.ids.map(i=>own[i]&&!seen.has(i)?(seen.add(i),i):null);for(const k in own)if(!seen.has(k))a.ids.push(k);while(a.ids.length&&!a.ids.at(-1))a.ids.pop();a.pages=Math.min(500,Math.max(1,parseInt(a.pages)||1,Math.ceil(a.ids.length/per(a))))}
+    else a.total=Number(a.total)||0;if(a.kind==='set'&&!asia(a.g))a.g='w'}
+  for(const k in s.cards)if(!used.has(k))delete s.cards[k];
+  return s}
+const idb=(mode,fn)=>new Promise((ok,ko)=>{const t=db.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)});
+const openDb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('album-cartas',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const bc='BroadcastChannel' in self?new BroadcastChannel('album-cartas'):null;
+async function save(){S.changed=Date.now();try{await idb('readwrite',s=>s.put(S,'state'));bc?.postMessage(1)}catch(e){toast('No se ha podido guardar: '+e.message)}}
+if(bc)bc.onmessage=async()=>{S=await idb('readonly',s=>s.get('state'));if(!dlg.open)render()};
+
+let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
+const qty=(a,k)=>(a?.own[k]||[]).reduce((s,x)=>s+x.n,0);
+const price=(k,x)=>x.my??S.cards[k]?.p[x.v]??null;          // tu precio manda sobre el de Cardmarket
+const unit=(a,k)=>{const p=(a.own[k]||[]).map(x=>price(k,x)).filter(x=>x!=null);return p.length?Math.max(...p):null};
+const val=(a,k)=>(a.own[k]||[]).reduce((s,x)=>s+x.n*(price(k,x)||0),0);
+const count=a=>Object.keys(a.own).reduce((s,k)=>s+qty(a,k),0), worth=a=>Object.keys(a.own).reduce((s,k)=>s+val(a,k),0);
+const nm=c=>lk(c.id).g==='w'?T(c,'n'):c.n+(c.dex[0]&&DEX[c.dex[0]-1]?` (${DEX[c.dex[0]-1]})`:'');
+const byDex=a=>{const m={};for(const k in a.own)for(const d of S.cards[k].dex)if(!m[d]||(unit(a,k)||0)>(unit(a,m[d])||0))m[d]=k;return m};
+
+/* ---------- API TCGdex ---------- */
+const mem=new Map();
+async function api(path,lang=S.cfg.lang){const u=API+lang+'/'+path;if(mem.has(u))return mem.get(u);
+  const r=await fetch(u);if(!r.ok){const e=Error('El catálogo ha respondido con el error '+r.status);e.status=r.status;throw e}
+  const j=await r.json();mem.set(u,j);return j}
+let pocket;const seen=l=>[...new Map(l.map(s=>[s.id,s])).values()];
+// En español faltan sets y cartas que sí están en inglés: se juntan las dos listas
+async function sets(){const l=S.cfg.lang;if(asia(l))return seen(await api('sets')).reverse();
+  const en=await api('sets','en'),es=new Map((await api('sets')).map(s=>[s.id,s]));
+  if(!pocket)try{pocket=new Set((await api('series/tcgp','en')).sets.map(s=>s.id))}catch{}
+  return seen([...en.map(s=>({...s,name:es.get(s.id)?.name||s.name})),...es.values()]).filter(s=>!pocket?.has(s.id)).reverse()}
+async function setCards(id,g){const p='sets/'+encodeURIComponent(id);if(g!=='w')return(await api(p,g)).cards;
+  const none=e=>{if(e.status===404)return null;throw e},l=asia(S.cfg.lang)?'es':S.cfg.lang,[a,en]=await Promise.all([api(p,l).catch(none),api(p,'en').catch(none)]);
+  const m=new Map((a?.cards||[]).map(c=>[c.id,c]));if(!a&&!en)throw Error('Set no encontrado');
+  const r=(en?.cards||[]).map(c=>{const x=m.get(c.id);m.delete(c.id);return{...c,name:x?.name||c.name,es:x?.image}});return[...r,...m.values()]}
+// Rareza de todas las cartas de un set (también las que faltan). Se pide una vez y se recuerda.
+const RM={},rmBusy={};
+async function rarMap(id,g){const l=g==='w'?(asia(S.cfg.lang)?'es':S.cfg.lang):g,k=g+'|'+id+'|'+l;if(RM[k])return RM[k];
+  try{const c=JSON.parse(localStorage['rar:'+k]);if(Date.now()-c.t<6048e5)return RM[k]=c.m}catch{}
+  return rmBusy[k]??=(async()=>{const m={},rs=(await api('rarities',l)).filter(x=>!DIG.test(x));
+    await pool(rs,6,async r=>{for(const c of await api('cards?'+new URLSearchParams({'set.id':'eq:'+id,rarity:'eq:'+r,'pagination:page':1,'pagination:itemsPerPage':600}),l))m[c.id]=r});
+    const one=[...new Set(Object.values(m))];if(one.length===1)for(const c of await setCards(id,g))m[c.id]??=one[0]; // sets de promos
+    try{localStorage['rar:'+k]=JSON.stringify({t:Date.now(),m})}catch{}return RM[k]=m})().finally(()=>delete rmBusy[k])}
+const DIG=/Diamante|Estrella|Corona|Diamond|Star$|Crown|One Shiny|Two Shiny/; // rarezas de Pocket
+const setOf=c=>c.id.slice(0,c.id.length-String(c.localId).length-1);
+function prices(d){const m=d.pricing?.cardmarket,o={};
+  const pick=(x,s)=>x&&(x['trend'+s]||x['avg30'+s]||x['avg'+s]||x['low'+s])||null;
+  const n=pick(m,''),h=pick(m,'-holo'),v=d.variants||{};
+  o.normal=n;o.holo=v.normal?(h||n):(n||h);o.reverse=h||n;
+  const f=(d.variants_detailed||[]).find(x=>(x.stamp||[]).some(s=>/1.*edi/i.test(s)));o.first=pick(f?.pricing?.cardmarket,'');
+  return o}
+async function detail(key,fresh){const{id,g}=lk(key),p='cards/'+encodeURIComponent(id),ls=g==='w'?['es','en']:[g];if(fresh)for(const l of ls)mem.delete(API+l+'/'+p);
+  const got=await Promise.all(ls.map(l=>api(p,l).catch(e=>{if(e.status===404)return null;throw e}))),d=got[0]||got[1],en=g==='w'?got[1]:null;if(!d)throw Error('Esta carta no está en el catálogo');
+  const v=d.variants||{},vars=['normal','holo','reverse'].filter(k=>v[k]);if(v.firstEdition)vars.push('first');
+  return {id:key,n:d.name,num:String(d.localId),img:en?.image||d.image||'',rar:d.rarity||'',set:d.set.id,sn:d.set.name,en:en?{n:en.name,rar:en.rarity||'',sn:en.set.name}:null,dex:d.dexId||[],vars:vars.length?vars:['normal'],p:prices(d),cm:Number(d.pricing?.cardmarket?.idProduct)||0,pAt:Date.now()}}
+const fits=(a,c)=>a.kind==='pokedex'&&!c.dex.length?'Esta carta no es de un Pokémon, así que no tiene hueco en una Pokédex':a.kind==='set'&&(c.set!==a.set||lk(c.id).g!==a.g)?`Esta carta no es del set del álbum «${a.name}»`:'';
+const put=(a,k,slot)=>{const free=i=>!a.own[a.ids[i]];if(slot==null||!free(slot)){slot=a.ids.findIndex((_,i)=>free(i));if(slot<0)slot=a.ids.length}while(a.ids.length<slot)a.ids.push(null);a.ids[slot]=k;a.pages=Math.max(a.pages,Math.ceil(a.ids.length/per(a)))};
+async function add(a,c,slot,line){const e=fits(a,c);if(e)throw Error(e);S.cards[c.id]=c;const g=lk(c.id).g,w={l:g==='w'?(asia(S.cfg.lang)?'es':S.cfg.lang):g,v:c.vars[0],...line};
+  await mut(a,a=>{const ls=a.own[c.id]||[],x=ls.find(x=>x.l===w.l&&x.v===w.v);if(a.kind==='libre'&&!a.ids.includes(c.id))put(a,c.id,slot);x?x.n++:ls.push({...w,n:1});a.own[c.id]=ls})}
+const drop=(a,k)=>{delete a.own[k];if(a.ids)a.ids=a.ids.map(i=>i===k?null:i)};
+async function pool(items,n,fn){const q=[...items];await Promise.all(Array.from({length:n},async()=>{while(q.length)await fn(q.shift())}))}
+
+/* ---------- Fotos ----------
+   Occidentales en inglés y asiáticas en japonés. Orden: TCGdex inglés, TCGdex español y Scrydex (promos, McDonald's, energías, kits...). */
+let base={};try{base=JSON.parse(localStorage.base||'{}')}catch{}
+async function loadBase(){for(const s of await api('sets','en'))if(s.logo)base[s.id]=s.logo.replace(/\/logo$/,'');try{localStorage.base=JSON.stringify(base)}catch{}}
+const enc=n=>/%/.test(n)?n:encodeURIComponent(n), TD='https://assets.tcgdex.net/', SD='https://images.scrydex.com/pokemon/';
+const SC={'sm3.5':'sm35','sm7.5':'sm75','swsh3.5':'swsh35','swsh4.5':'swsh45','swsh4.5sv':'swsh45sv','tk-ex-latia':'tk1a','tk-ex-latio':'tk1b','tk-ex-p':'tk2a','tk-ex-m':'tk2b',bog:'bp'};
+const scry=(g,set,num)=>{const n=/^\d+$/.test(num)?+num:enc(num),y=/^20(\d\d)[a-z]+$/.exec(set);
+  return SD+(g!=='w'?set.toLowerCase()+'_ja':SC[set]||(y?'mcd'+y[1]:set.replace(/^(sv|me)0(\d)/,'$1$2').replace('.5','pt5')))+'-'+n};
+function shots(g,set,num,img,es,q){num=String(num);const r=[],t=u=>{if(u?.startsWith(TD))r.push(`${u}/${q}.webp`)};
+  if(g==='w'){t(img?.replace(TD+'es/',TD+'en/'));if(!img&&base[set])t(base[set]+'/'+enc(num));t(img);t(es)}else t(img);
+  r.push(scry(g,set,num)+(q==='low'?'/small':'/large'));return[...new Set(r)]}
+const im=(g,set,num,img,alt,q='low',es)=>{const[u,...o]=shots(g,set,num,img,es,q);return `<img loading="lazy" draggable="false" crossorigin="anonymous" src="${esc(u)}" data-o="${esc(o.join(' '))}" alt="${esc(alt)}" onerror="nx(this)" onload="bk(this)">`};
+function nx(e){const[u,...o]=(e.dataset.o||'').split(' ');if(!u)return e.remove();e.dataset.o=o.join(' ');e.src=u}
+// Scrydex devuelve el dorso cuando no tiene la foto: se reconoce por el color y se quita
+function bk(e){if(!e.src.startsWith(SD))return;try{const c=document.createElement('canvas');c.width=50;c.height=70;const x=c.getContext('2d');x.drawImage(e,0,0,50,70);const p=(a,b)=>x.getImageData(a,b,1,1).data,[r,g,b]=p(24,23),[R,G,B]=p(24,40),[i,j,k]=p(1,35);
+  if(r>150&&g<100&&b<100&&R>140&&Math.abs(R-B)<45&&Math.abs(R-G)<45&&k>i+25&&i<90)e.remove()}catch{}}
+const CACHE='caches'in self&&isSecureContext&&location.protocol.startsWith('http');
+
+/* ---------- Vistas ---------- */
+const F={q:'',set:'',rar:'',dex:0,album:'',slot:null}, pg={}, fil={}, fr={};
+const target=()=>alb(F.album);
+let tok=0;
+function render(keep){const y=scrollY;app.className=hd.className='w';$('#lang').value=S.cfg.lang;const [,r='',id]=location.hash.split('/');tok++;
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#/'+(r==='album'?'':r)));
+  const p=({'':home,album:()=>album(decodeURIComponent(id)),buscar:search,copia:backup}[r]||home)();scrollTo(0,keep?y:0);return p}
+const re=()=>render(true);
+addEventListener('hashchange',()=>{dlg.open&&dlg.close();render()});
+
+function progress(a){if(a.kind==='pokedex')return[Object.keys(byDex(a)).filter(n=>n<=DEX.length).length,DEX.length];return[Object.keys(a.own).length,a.kind==='set'?a.total:0]}
+function home(){const t=S.albums.reduce((s,a)=>s+worth(a),0),n=S.albums.reduce((s,a)=>s+count(a),0);
+  hd.innerHTML=`<h1>Mis álbumes</h1><p>${n?`${S.albums.length} ${S.albums.length===1?'álbum':'álbumes'} con ${n} ${n===1?'carta':'cartas'}. Valor total: <b>${eur(t)}</b>`:'Todavía no has añadido ninguna carta.'}</p>`;
+  app.innerHTML=`<div class="albs">${S.albums.map(a=>{const[h,o]=progress(a);return `<a class="alb" href="#/album/${encodeURIComponent(a.id)}"><span class="cov" style="${bgCss(a)}"></span><b>${esc(a.name)}</b><i>${o?`${h} de ${o}<span class="bar"><span style="width:${Math.min(100,h/o*100)}%"></span></span>`:`${h} ${h===1?'carta':'cartas'}`}</i><span class="tot">${eur(worth(a))}</span></a>`}).join('')}
+  <button class="alb" data-a="newAlbum"><span class="cov new">${ic('plus')}</span><b>Crear álbum</b><i>Libre, de un set o Pokédex</i></button></div>${n?'<button class="b" data-a="prices">Actualizar precios de todos</button>':''}`}
+
+/* ---------- Planificador de álbum ---------- */
+const LAY=['2x2','3x3','3x4','4x3','4x4','4x5','5x4','5x5']; // filas x columnas
+const PAT={liso:'Liso',degradado:'Degradado',puntos:'Puntos',rayas:'Rayas'};
+const IC={plus:'M12 5v14M5 12h14',prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',undo:'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10',redo:'m15 7 5 5-5 5M20 12H9a5 5 0 0 0 0 10',padd:'M6 3h9l4 4v14H6zM12 10v7M8.500 13.500h7',pdel:'M6 3h9l4 4v14H6zM8.500 13.500h7'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const bgCss=a=>{const b=a.bg;return `background-color:${b.color};`+(b.img?`background-image:url(${b.img});background-size:cover;background-position:center`:{liso:'',degradado:'background-image:linear-gradient(145deg,#fff6,#0000 45%,#0005)',puntos:'background-image:radial-gradient(#fff7 18%,#0000 20%);background-size:22px 22px',rayas:'background-image:repeating-linear-gradient(135deg,#fff4 0 10px,#0000 10px 24px)'}[b.pat])};
+const dims=a=>a.lay.split('x').map(Number), per=a=>{const[r,c]=dims(a);return r*c};
+const alb=id=>S.albums.find(a=>a.id===id);
+const U={},hist=id=>U[id]||(U[id]={u:[],r:[]});
+async function mut(a,fn){const h=hist(a.id);h.u.push(structuredClone(a));if(h.u.length>30)h.u.shift();h.r=[];fn(a);await save()}
+async function step(id,from,to){const h=hist(id),s=h[from].pop(),i=S.albums.findIndex(a=>a.id===id);if(!s||i<0)return;h[to].push(structuredClone(S.albums[i]));S.albums[i]=s;ui.sel=null;await save();re()}
+const swap=(a,x,y)=>mut(a,a=>{while(a.ids.length<=Math.max(x,y))a.ids.push(null);[a.ids[x],a.ids[y]]=[a.ids[y],a.ids[x]]});
+const ui={mode:'edit',sel:null,move:false,id:null};
+const DOBLE=()=>S.cfg.spread!==false&&innerWidth>=860;
+
+async function album(id){const a=alb(id);if(!a){location.hash='#/';return}
+  if(ui.id!==id)Object.assign(ui,{id,sel:null,move:false});
+  app.className=hd.className='w full';
+  const my=tok,P=per(a),[rows,cols]=dims(a),free=a.kind==='libre',ed=ui.mode==='edit',fi=fil[id]||'all',G=a.g||'w',rarOf=k=>rn(T(S.cards[k],'rar'));
+  let sl,warn='',rm=null;
+  if(a.kind==='pokedex'){const dx=byDex(a);sl=DEX.map((n,i)=>({dex:i+1,n:dexName(i),num:i+1,own:dx[i+1]}))}
+  else if(free)sl=Array.from({length:Math.max(a.pages*P,Math.ceil(a.ids.length/P)*P)},(_,i)=>({slot:i,num:i+1,own:a.own[a.ids[i]]&&a.ids[i]}));
+  else{const s=await setCards(a.set,G).catch(()=>null);if(my!==tok)return;
+    if(s){a.total=s.length;sl=s.map(c=>{const k=mk(c.id,G);return{k,cid:c.id,n:c.name,num:c.localId,img:c.image,es:c.es,own:a.own[k]&&k}});
+      const kk=G+'|'+a.set+'|'+(G==='w'?(asia(S.cfg.lang)?'es':S.cfg.lang):G);rm=RM[kk];
+      if(!rm&&ed)rarMap(a.set,G).then(()=>{if(my===tok&&!dlg.open&&!app.contains(document.activeElement))re()}).catch(()=>{})}
+    else{warn='<p style="text-align:center">Sin conexión con el catálogo: solo se ven las cartas que tienes.</p>';sl=Object.keys(a.own).map(k=>({k,own:k,num:S.cards[k].num}))}}
+  const [h,o]=progress(a);
+  // Rarezas: las tuyas y, en un álbum de set, el total de cada una
+  const rs={};for(const k in a.own)(rs[rarOf(k)]??=[0,0])[0]++;if(rm)for(const s of sl){const r=s.own?rarOf(s.own):rm[s.cid]&&rn(rm[s.cid]);if(r)(rs[r]??=[0,0])[1]++}
+  const rl=Object.entries(rs).sort((x,y)=>y[1][0]-x[1][0]||y[1][1]-x[1][1]),mx=Math.max(1,...rl.map(x=>x[1][0]));if(fr[id]&&!rs[fr[id]])fr[id]='';const R1=fr[id]||'';
+  if(fi!=='all')sl=sl.filter(s=>!!s.own===(fi==='si'));
+  if(R1)sl=sl.filter(s=>(s.own?rarOf(s.own):rm?.[s.cid]&&rn(rm[s.cid]))===R1);
+  const pages=Math.max(1,Math.ceil(sl.length/P)),p=Math.min(pages-1,Math.floor((pg[id]||0)/P)),two=DOBLE(),st=two?p-p%2:p,inc=two?2:1,last=st+inc>=pages;
+  const pocket=s=>{const k=s.own,c=k&&S.cards[k],name=c?nm(c):s.n||'',n=k?s.dex?Object.keys(a.own).filter(x=>S.cards[x].dex.includes(s.dex)).reduce((t,x)=>t+qty(a,x),0):qty(a,k):0,pr=k?unit(a,k):null;
+    const act=free?(ed?'slot':c?'card':''):(!c&&s.dex?'dex':'card');
+    return `<button class="pk ${c?'has':'no'} ${free&&ui.sel===s.slot?'sel':''}" data-a="${act}" data-id="${esc(k||s.k||s.dex)}" data-d="${s.dex||''}" data-s="${s.slot??''}" ${free&&ed&&c?'draggable="true"':''} aria-label="${free?`Hueco ${s.num}${c?': '+esc(name):', vacío'}`:esc(name)+(c?'':', te falta')}"><span class="t">${free&&!c?`${ed?s.num:''}`:`<strong>${esc(c&&!s.dex?c.num:s.num)}</strong><em>${esc(name)}</em>`}</span>${c?im(lk(k).g,c.set,c.num,c.img,name):s.k?im(G,a.set,s.num,s.img,name,'low',s.es):''}${n>1?`<span class="q">×${n}</span>`:''}${pr!=null?`<span class="pr">${eur(pr)}</span>`:''}</button>`};
+  const sheet=n=>{const x=sl.slice(n*P,n*P+P);return `<div class="sheet x${cols}" style="--c:${cols}">${x.map(pocket).join('')}${'<div class="pk"></div>'.repeat(P-x.length)}</div>`};
+  hd.innerHTML=`<div class="tb"><div class="bc"><a href="#/">Álbumes</a> / ${esc(a.name)}</div><div>Valor: <b>${eur(worth(a))}</b></div>
+   <div class="grp end"><span class="seg wideonly"><button data-a="spread" data-v="0" aria-pressed="${S.cfg.spread===false}">Una hoja</button><button data-a="spread" data-v="1" aria-pressed="${S.cfg.spread!==false}">Dos hojas</button></span><span class="seg"><button data-a="mode" data-v="edit" aria-pressed="${ed}">Editar</button><button data-a="mode" data-v="view" aria-pressed="${!ed}">Ver</button></span></div></div>`;
+  const H=hist(id),sk=free&&ui.sel!=null&&a.own[a.ids[ui.sel]]&&a.ids[ui.sel],sc=sk&&S.cards[sk],keys=Object.keys(a.own),old=keys.length&&new Date(Math.min(...keys.map(k=>S.cards[k].pAt))).toLocaleDateString('es-ES');
+  app.innerHTML=`<div class="plan ${ed?'ed':''}">${ed?`<div class="tools"><button class="b p s" data-a="fillAlbum" aria-label="Añadir cartas" title="Añadir cartas">${ic('plus')}</button><button class="b s" data-a="undo" aria-label="Deshacer" title="Deshacer" ${H.u.length?'':'disabled'}>${ic('undo')}</button><button class="b s" data-a="redo" aria-label="Rehacer" title="Rehacer" ${H.r.length?'':'disabled'}>${ic('redo')}</button>${free?`<button class="b s" data-a="addPage" aria-label="Añadir una hoja después de esta" title="Añadir una hoja después de esta">${ic('padd')}</button><button class="b s" data-a="delPage" aria-label="Quitar esta hoja" title="Quitar esta hoja" ${pages>1&&!R1&&fi==='all'?'':'disabled'}>${ic('pdel')}</button>`:''}</div>`:''}
+  <div class="stage">${warn}${sl.length?`<div class="frame" style="--k:${(inc*cols*63/(rows*88)).toFixed(3)}"><div class="binder" style="${bgCss(a)}" data-prev="${st?(st-inc)*P:''}" data-next="${last?'':(st+inc)*P}">${sheet(st)}${two?sheet(st+1):''}</div></div>
+   <div class="pager"><button class="b" data-a="pg" data-n="${(st-inc)*P}" ${st?'':'disabled'}>${ic('prev')}Anterior</button><select data-c="page" aria-label="Página">${Array.from({length:pages},(_,i)=>`<option value="${i*P}" ${i===p?'selected':''}>Página ${i+1} de ${pages}</option>`).join('')}</select><button class="b" data-a="pg" data-n="${(st+inc)*P}" ${last?'disabled':''}>Siguiente${ic('next')}</button></div>`
+   :`<p style="text-align:center">${R1||fi==='si'?'No hay cartas con ese filtro.':'No te falta ninguna. Álbum completo.'}</p>`}
+  ${ed&&sc?`<div class="act">${ui.move?`<span>Toca el hueco de destino para <b>${esc(nm(sc))}</b></span><button class="b" data-a="unsel">Cancelar</button>`:`<b>${esc(nm(sc))}</b><button class="b" data-a="card" data-id="${esc(sk)}">Ver ficha</button><button class="b" data-a="move">Mover</button><button class="b" data-a="unslot">Quitar del álbum</button>`}</div>`:''}</div>
+  ${ed?`<aside><section><label class="l">Nombre<input data-c="name" maxlength="60" value="${esc(a.name)}"></label></section>
+   <section><label class="l">Valor total del álbum<input class="money" readonly value="${eur(worth(a))}"></label>${keys.length?`<p class="m">Precios consultados desde el ${old}.</p><button class="b" data-a="prices" data-id="${esc(id)}" style="margin-top:8px">Actualizar precios</button>`:''}</section>
+   <section><h2>Progreso</h2>${o?`<b>${h} de ${o}</b>, te faltan ${Math.max(0,o-h)}<span class="bar"><span style="width:${Math.min(100,h/o*100)}%"></span></span>`:`${h} ${h===1?'carta':'cartas'} en ${Math.max(a.pages*P,a.ids.length)} huecos.`}
+   <div class="row" style="margin:12px 0 0">${free?'':`<select data-c="fil" aria-label="Mostrar"><option value="all">Mostrar todas</option><option value="no" ${fi==='no'?'selected':''}>Las que me faltan</option><option value="si" ${fi==='si'?'selected':''}>Las que tengo</option></select>`}<select data-c="frar" aria-label="Filtrar por rareza"><option value="">Todas las rarezas</option>${rl.map(([r])=>`<option ${r===R1?'selected':''}>${esc(r)}</option>`).join('')}</select>${a.kind==='pokedex'?'<input data-c="jump" placeholder="Ir a un nombre o número" aria-label="Ir a un nombre o número">':''}</div></section>
+   <section><h2>Rarezas</h2>${rl.length?`<div class="rar">${rl.map(([r,[x,t]])=>`<button data-a="rar" data-v="${esc(r)}" aria-pressed="${r===R1}"><span>${esc(r)}</span><b>${x}${t?` de ${t}`:''}</b><span class="bar"><span style="width:${t?x/t*100:x/mx*100}%"></span></span></button>`).join('')}</div>`:'<p class="m" style="margin:0">Aquí verás cuántas tienes de cada rareza.</p>'}${a.kind==='set'&&!rm&&!warn?'<p class="m">Consultando las rarezas del set…</p>':''}</section>
+   <section><h2>Huecos por hoja</h2><div class="lay">${LAY.map(l=>`<button class="b" data-a="lay" data-v="${l}" aria-pressed="${l===a.lay}">${l.replace('x','×')}</button>`).join('')}</div><p class="m">Filas × columnas, ${P} cartas por hoja.</p></section>
+   <section><h2>Fondo</h2><div class="sw">${COLORS.map(([c,n])=>`<button data-a="col" data-v="${c}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${!a.bg.img&&a.bg.color===c}"></button>`).join('')}<input type="color" data-c="color" value="${a.bg.color}" aria-label="Otro color" title="Otro color"></div>
+    <div class="row" style="margin:12px 0 0"><select data-c="pat" aria-label="Dibujo del fondo" ${a.bg.img?'disabled':''}>${Object.entries(PAT).map(([k,v])=>`<option value="${k}" ${a.bg.pat===k?'selected':''}>${v}</option>`).join('')}</select><button class="b" data-a="bgPick">${a.bg.img?'Cambiar imagen':'Usar una imagen'}</button>${a.bg.img?'<button class="b" data-a="bgDel">Quitar imagen</button>':''}<input type="file" id="bgf" accept="image/*" hidden></div></section>
+   ${a.kind==='set'&&CACHE?`<section><h2>Fotos sin conexión</h2><p style="margin:0 0 10px">Guarda ahora todas las fotos del set (unos ${Math.max(1,Math.round(a.total*.019))} MB).</p><button class="b" data-a="saveSet">Guardar fotos del set</button></section>`:''}
+   ${keys.length&&S.albums.length>1?`<section><h2>Copiar a otro álbum</h2><p style="margin:0 0 10px">Copia las cartas de este álbum que quepan en el otro y no estén ya. Aquí no cambia nada.</p><div class="row" style="margin:0"><select id="cpto" aria-label="Álbum de destino">${S.albums.filter(b=>b!==a).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select><button class="b" data-a="copyTo">Copiar cartas</button></div></section>`:''}
+   <section style="border:0"><button class="b d" data-a="delAlbum" data-id="${esc(id)}">Eliminar álbum</button></section></aside>`:''}</div>`}
+
+/* Pasar página: la hoja vieja gira sobre el lomo y enseña la nueva por detrás */
+async function turn(n){const from=pg[ui.id]||0;if(n===from)return;const old=[...document.querySelectorAll('.binder .sheet')],a=alb(ui.id),fwd=n>from;pg[ui.id]=n;if(!ui.move)ui.sel=null;await re();
+  const f=$('.frame'),b=$('.binder'),now=[...document.querySelectorAll('.binder .sheet')];if(!f||!old.length||now.length!==old.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const F0=f.getBoundingClientRect(),B=b.getBoundingClientRect(),box=document.createElement('div');box.className='flip';box.setAttribute('aria-hidden','true');box.inert=true;
+  const face=(el,ref,cls)=>{const r=ref.getBoundingClientRect(),d=document.createElement('div');d.className='face '+cls;d.style.cssText=bgCss(a)+(a.bg.img?`;background-size:${B.width}px ${B.height}px;background-position:${B.left-r.left}px 0`:'')+`;left:${r.left-F0.left-f.clientLeft}px;top:${B.top-F0.top}px;width:${r.width}px;height:${B.height}px`;const c=el.cloneNode(true);c.style.margin='0';c.style.boxShadow='none';c.querySelectorAll('img').forEach(i=>i.loading='eager');d.append(c);return d};
+  const t={duration:620,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'},go=(el,x,y)=>el.animate([{transform:`rotateY(${x}deg)`},{transform:`rotateY(${y}deg)`}],t);let an;
+  if(now.length===2){const [l,r]=now,cover=fwd?face(old[0],l,''):face(old[1],r,''),front=fwd?face(old[1],r,'leaf L'):face(old[0],l,'leaf R'),back=fwd?face(now[0],l,'leaf R'):face(now[1],r,'leaf L');
+    box.append(cover,front,back);f.append(box);an=fwd?(go(front,0,-180),go(back,180,0)):(go(front,0,180),go(back,-180,0))}
+  else{const r=now[0];if(fwd){const x=face(old[0],r,'leaf L');box.append(x);f.append(box);an=go(x,0,-180)}else{const c=face(old[0],r,''),x=face(now[0],r,'leaf L');box.append(c,x);f.append(box);an=go(x,-180,0)}}
+  an.onfinish=()=>box.remove()}
+
+let R={list:[],key:''};
+async function search(){const my=tok,ta=target(),dx=F.dex&&ta?.kind==='pokedex';if(ta?.kind==='set'&&!F.q&&!F.rar&&(ta.g==='w')===(grp()==='w'))F.set=ta.set;
+  hd.innerHTML=`${ta?`<a href="#/album/${encodeURIComponent(ta.id)}" style="display:inline-block;padding:10px 0;color:inherit">Volver a ${esc(ta.name)}</a>`:''}<h1>${dx?esc(dexName(F.dex-1)):ta&&F.slot!=null?`Carta para el hueco ${F.slot+1}`:'Buscar cartas'}</h1><p>${dx?`Elige qué carta tienes para el n.º ${F.dex} de la Pokédex.`:'Cada carta se guarda solo en el álbum que elijas aquí. Pulsa + para añadir una copia.'}</p>`;
+  app.innerHTML=`<label class="l dest">Añadir al álbum<select data-c="dest" id="dest"><option value="">Elige un álbum</option>${S.albums.map(a=>`<option value="${esc(a.id)}" ${a.id===F.album?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+   <form class="f" id="sf"><label class="l">Nombre<input id="fq" type="search" value="${esc(F.q)}" placeholder="Por ejemplo, Charizard"></label>
+   <label class="l">Set<select id="fs"><option value="">Todos los sets</option></select></label><label class="l">Rareza<select id="fr"><option value="">Todas</option></select></label><button class="b p">Buscar</button></form>
+   ${F.dex?`<button class="b" data-a="clearSearch">Quitar filtro de ${esc(dexName(F.dex-1))}</button>`:''}<div id="res"></div>`;
+  results();
+  try{const[s,r]=await Promise.all([sets(),api('rarities')]);if(my!==tok)return;names=new Map(s.map(x=>[x.id,x.name]));
+    $('#fs').insertAdjacentHTML('beforeend',s.map(x=>`<option value="${esc(x.id)}" ${x.id===F.set?'selected':''}>${esc(x.name)} (${esc(x.cardCount.total)})</option>`).join(''));if(F.set&&!names.has(F.set))F.set='';
+    $('#fr').insertAdjacentHTML('beforeend',r.filter(x=>!DIG.test(x)).map(x=>`<option value="${esc(x)}" ${x===F.rar?'selected':''}>${esc(rn(x))}</option>`).join(''))}
+  catch{if(my===tok)toast('No hay conexión con el catálogo de cartas')}
+  if(my!==tok)return;if(key()!==R.key)find();else results()}
+let names=new Map;
+const key=()=>JSON.stringify([F.q,F.set,F.rar,F.dex,S.cfg.lang]);
+async function find(more){if(!more)R={list:[],ids:new Set,key:key(),err:'',page:0,more:false,ls:asia(S.cfg.lang)||S.cfg.lang==='en'||F.rar?[S.cfg.lang]:[S.cfg.lang,'en']};
+  if(!(F.q||F.set||F.rar||F.dex))return results();
+  const mine=R;R.busy=true;R.err='';results();
+  const push=l=>{for(const c of l)if(!R.ids.has(c.id)&&!(grp()==='w'&&pocket?.has(setOf(c)))){R.ids.add(c.id);R.list.push(c)}};
+  try{if(F.set&&!F.q&&!F.rar&&!F.dex){const l=await setCards(F.set,grp());if(mine!==R)return;push(l);R.more=false}
+    else{let dex=F.dex,q=F.q;if(q&&!dex&&asia(S.cfg.lang)&&/^[\x20-\u024f’]+$/.test(q)){const s=q.toLowerCase(),i=[DEX,DEXEN].map(d=>d.findIndex(n=>n.toLowerCase()===s)).find(i=>i>=0)??DEX.findIndex(n=>n.toLowerCase().startsWith(s));if(i>=0){dex=i+1;q=''}} // «Charizard» también vale en japonés
+      const p=new URLSearchParams();if(q)p.set('name',q);if(F.set)p.set('set.id','eq:'+F.set);if(F.rar)p.set('rarity','eq:'+F.rar);if(dex)p.set('dexId','eq:'+dex);p.set('pagination:itemsPerPage',60);
+      let l;do{p.set('pagination:page',R.page+1);l=await api('cards?'+p,R.ls[0]);if(mine!==R)return;push(l);if(l.length===60)R.page++;else{R.ls.shift();R.page=0}}while(R.ls.length&&l.length<60);R.more=R.ls.length>0}}
+  catch(e){if(mine!==R)return;R.err=e.status?e.message:'No hay conexión con el catálogo. Revisa internet y vuelve a buscar.'}
+  R.busy=false;results()}
+function results(){const el=$('#res');if(!el)return;const none=!(F.q||F.set||F.rar||F.dex),ta=target();
+  el.innerHTML=none?'<p class="m">Escribe un nombre o elige un set para ver sus cartas.</p>':`${R.list.length?`<div class="cards">${R.list.map(c=>{const k=mk(c.id),n=qty(ta,k),s=setOf(c);return `<div class="cw"><button class="c" data-a="card" data-id="${esc(k)}"><span class="im">${esc(c.name)}${im(grp(),s,c.localId,c.image,'','low',c.es)}</span><b>${esc(c.name)}${n?` ×${n}`:''}</b><small>${esc(names.get(s)||s)}, ${esc(c.localId)}</small></button><button class="add" data-a="quick" data-id="${esc(k)}" aria-label="Añadir una copia de ${esc(c.name)}">+</button></div>`}).join('')}</div>`:''}
+   ${R.err?`<p>${esc(R.err)}</p>`:R.busy?'<p class="m">Buscando…</p>':R.list.length||R.more?'':'<p>No hay cartas con esos filtros. Prueba con menos filtros o cambia el idioma de las cartas.</p>'}
+   ${R.more&&!R.busy?'<div class="row"><button class="b" data-a="more">Cargar más</button></div>':''}`}
+
+/* ---------- Ficha de carta: siempre dentro de un álbum ---------- */
+let cur;
+async function openCard(k,aid,dex){const a=alb(aid);cur={k,a:aid,dex:+dex||0,c:S.cards[k]};const me=cur;
+  if(!cur.c){dlg.innerHTML='<div class="dl"><p>Cargando carta…</p></div>';if(!dlg.open)dlg.showModal()}
+  if(!cur.c||Date.now()-cur.c.pAt>864e5||cur.c.cm===undefined)try{const d=await detail(k,!!cur.c);if(me!==cur)return;if(S.cards[k]){S.cards[k]=d;save()}cur.c=d}catch(e){if(me!==cur)return;if(!cur.c){dlg.innerHTML=`<div class="dl"><p>${esc(e.status||!(e instanceof TypeError)?e.message:'No se ha podido cargar la carta. Revisa la conexión.')}</p><button class="b" data-a="close">Cerrar</button></div>`;return}}
+  drawCard();if(!dlg.open)dlg.showModal()}
+const cmUrl=(c,l)=>c.cm?`https://www.cardmarket.com/es/Pokemon/Products?idProduct=${c.cm}&language=${CM[l]}`:`https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=${encodeURIComponent(c.en?.n||c.n)}`;
+function drawCard(){const{c,k}=cur,a=alb(cur.a),ls=a?.own[k]||[],w=lk(k).g==='w',vs=[...new Set([...c.vars,...ls.map(x=>x.v)])];
+  const more=cur.dex&&a?Object.keys(a.own).filter(x=>x!==k&&S.cards[x].dex.includes(cur.dex)):[];
+  dlg.innerHTML=`<div class="dl dc"><div class="ph">Sin foto disponible${im(lk(k).g,c.set,c.num,c.img,nm(c),'high')}</div><div><h2>${esc(nm(c))}</h2><p style="margin:0 0 8px">${esc(T(c,'sn'))}, n.º ${esc(c.num)}<br>${esc(rn(T(c,'rar')))}</p>
+  <p style="margin:0 0 12px">Precio en Cardmarket: ${vs.map(v=>`${VAR[v]} <b>${eur(c.p[v])}</b>`).join(', ')}</p>
+  ${a?`<h2 class="h">Tus copias en «${esc(a.name)}»</h2>${ls.map((x,i)=>`<div class="ln"><select data-c="ll" data-i="${i}" aria-label="Idioma" ${w?'':'disabled'}>${Object.entries(w?WL:{[x.l]:LG[x.l]}).map(([l,t])=>`<option value="${l}" ${l===x.l?'selected':''}>${t}</option>`).join('')}</select><select data-c="lv" data-i="${i}" aria-label="Variante">${vs.map(v=>`<option value="${v}" ${v===x.v?'selected':''}>${VAR[v]}</option>`).join('')}</select>
+   <div class="cnt"><button class="b" data-a="cnt" data-i="${i}" data-n="-1" aria-label="Quitar una copia">−</button><output>${x.n}</output><button class="b" data-a="cnt" data-i="${i}" data-n="1" aria-label="Añadir una copia">+</button></div>
+   <label class="my"><span>Mi precio (€)</span><input data-c="my" data-i="${i}" inputmode="decimal" value="${x.my!=null?x.my.toFixed(2).replace('.',','):''}" placeholder="${c.p[x.v]!=null?c.p[x.v].toFixed(2).replace('.',','):'Sin precio'}"></label><a href="${esc(cmUrl(c,x.l))}" target="_blank" rel="noopener">Ver en ${esc(LG[x.l].toLowerCase())} en Cardmarket</a></div>`).join('')}
+   <button class="b ${ls.length?'':'p'}" data-a="addLine">${ls.length?'Añadir copia en otro idioma o variante':'Añadir a este álbum'}</button>
+   <p class="m" style="font-size:15px">${w?'Cardmarket da un único precio medio para español, inglés y los demás idiomas occidentales. Si quieres el de tu idioma, míralo en el enlace y escríbelo en «Mi precio»: es el que se usará.':lk(k).g==='ja'?'El precio es el de la edición japonesa, que en Cardmarket va aparte.':'El catálogo usa para esta carta el precio de la edición japonesa. Si el tuyo es distinto, escríbelo en «Mi precio».'}</p>`:'<p class="m">Elige arriba un álbum para poder añadirla.</p>'}
+  ${cur.dex&&a?`${more.length?`<h2 class="h">También tienes</h2><div class="row" style="margin:8px 0">${more.map(x=>`<button class="b" data-a="card" data-id="${esc(x)}" data-d="${cur.dex}">${esc(nm(S.cards[x]))}, ${esc(T(S.cards[x],'sn'))}</button>`).join('')}</div>`:''}<button class="b" data-a="dex" data-id="${cur.dex}">Añadir otra carta de ${esc(dexName(cur.dex-1))}</button>`:''}
+  <div class="row"><button class="b p" data-a="close">Cerrar</button></div></div></div>`}
+const line=fn=>mut(alb(cur.a),a=>{const ls=a.own[cur.k];fn(ls);const o=[];for(const x of ls){if(x.n<1)continue;const y=o.find(y=>y.l===x.l&&y.v===x.v);y?y.n+=x.n:o.push(x)}o.length?a.own[cur.k]=o:drop(a,cur.k)}).then(drawCard);
+dlg.addEventListener('close',()=>{cur=null;re()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- Álbumes ---------- */
+async function albumForm(){dlg.innerHTML=`<form class="dl" id="af"><h2>Crear álbum</h2>
+  <div>${[['libre','Libre: coloco las cartas donde quiera'],['set','De un set: veo las que me faltan'],['pokedex','Pokédex: un hueco por Pokémon']].map(([k,t],i)=>`<label class="ck"><input type="radio" name="kind" value="${k}" ${i?'':'checked'}>${t}</label>`).join('')}</div><label class="l" id="setl" hidden>Set<select id="as"></select></label>
+  <label class="l" style="margin-top:12px">Nombre<input id="an" maxlength="60" placeholder="Por ejemplo, Mis favoritas"></label>
+  <div class="l" style="margin-top:14px"><b>Huecos por hoja</b> <span class="m">Filas × columnas. Lo puedes cambiar después.</span></div><div class="lay" style="margin-top:8px">${LAY.map(l=>`<button type="button" class="b" data-a="nlay" data-v="${l}" aria-pressed="${l==='3x3'}">${l.replace('x','×')}</button>`).join('')}</div>
+  <div class="row"><button class="b p">Crear álbum</button><button type="button" class="b" data-a="close">Cancelar</button></div></form>`;dlg.showModal();
+  try{const s=await sets(),el=$('#as');if(el)el.innerHTML=s.map(x=>`<option value="${esc(x.id)}" data-t="${esc(x.cardCount.total)}">${esc(x.name)}</option>`).join('')}catch{toast('Sin conexión: no se puede cargar la lista de sets')}}
+function ask(t,yes,fn){dlg.innerHTML=`<div class="dl"><p>${t}</p><div class="row"><button class="b p" id="yes">${yes}</button><button class="b" data-a="close">Cancelar</button></div></div>`;$('#yes').onclick=async()=>{await fn();dlg.close()};if(!dlg.open)dlg.showModal()}
+
+/* ---------- Copia de seguridad ---------- */
+const NAME='album-cartas-copia.json';
+function dump(){const{drive,...cfg}=S.cfg;return JSON.stringify({app:'album-cartas',date:new Date().toISOString(),state:{...S,cfg}})}
+function parse(t){let j;try{j=JSON.parse(t)}catch{throw Error('El archivo no es una copia de este álbum')}
+  const s=j?.state;if(j?.app!=='album-cartas'||![1,2].includes(s?.v)||!s.cards||typeof s.cards!=='object'||!Array.isArray(s.albums))throw Error('El archivo no es una copia de este álbum');
+  for(const[k,c]of Object.entries(s.cards)){if(c?.id!==k||!c.p||typeof c.set!=='string'||!Array.isArray(c.dex)||!Array.isArray(c.vars)||(s.v===1&&!c.q))throw Error('La copia está dañada');c.vars=c.vars.filter(v=>Object.hasOwn(VAR,v));c.num=String(c.num);c.img=String(c.img||'');c.pAt=Number(c.pAt)||0;for(const v in c.p)if(!Number.isFinite(c.p[v]))c.p[v]=null}
+  norm(s);return j}
+function restore(t){const j=parse(t),n=j.state.albums.reduce((s,a)=>s+count(a),0);
+  ask(`La copia es del ${new Date(j.date).toLocaleString('es-ES')} y tiene ${n} cartas y ${j.state.albums.length} álbumes. Al restaurarla se sustituye lo que hay ahora en este dispositivo.`,'Restaurar copia',async()=>{for(const k in U)delete U[k];S={...j.state,cfg:{lang:'es',...j.state.cfg,drive:S.cfg.drive}};await save();toast('Copia restaurada')})}
+const done=async m=>{S.cfg.last=Date.now();await save();re();toast(m)};
+async function backup(){const my=tok;const l=S.cfg.last,web=location.protocol!=='file:';
+  hd.innerHTML=`<h1>Copia de seguridad</h1><p>${l?`Última copia: ${new Date(l).toLocaleString('es-ES')}.`:'Aún no has hecho ninguna copia.'}</p>`;
+  app.innerHTML=`<p style="max-width:68ch">Tus cartas se guardan solo en este navegador. Si borras sus datos o cambias de dispositivo, las recuperas con una copia.</p>
+  <section class="box"><h2>Archivo</h2><p>Guárdalo donde quieras. En el móvil, «Compartir copia» te deja elegir Drive.</p><div class="row"><button class="b p" data-a="down">Descargar copia</button>${navigator.canShare?'<button class="b" data-a="share">Compartir copia</button>':''}<button class="b" data-a="up">Restaurar desde archivo</button><input type="file" id="file" hidden></div></section>
+  <section class="box"><h2>Google Drive</h2>${web?`<p>Guarda y recupera la copia directamente en tu Drive. Necesita un ID de cliente de Google, que se crea una sola vez (está explicado en LEEME.md).</p><label class="l">ID de cliente<input data-c="drive" value="${esc(S.cfg.drive||'')}" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><div class="row"><button class="b p" data-a="gup" ${S.cfg.drive?'':'disabled'}>Guardar en Drive</button><button class="b" data-a="gdown" ${S.cfg.drive?'':'disabled'}>Restaurar desde Drive</button></div>`:'<p>La conexión directa funciona cuando la aplicación está publicada en una web, no al abrir el archivo suelto. Mientras tanto, sube a Drive la copia descargada.</p>'}</section>
+  <section class="box"><h2>Fotos en este dispositivo</h2><p id="fot">${CACHE?'Contando…':'Cada foto se guarda al verla cuando la aplicación está publicada en una web. Con el archivo suelto depende de la memoria temporal del navegador.'}</p>${CACHE?'<button class="b" data-a="delPhotos">Borrar fotos guardadas</button>':''}</section>`;
+  if(CACHE){const n=(await(await caches.open('fotos-v1')).keys()).length;if(my===tok&&$('#fot'))$('#fot').textContent=`${n} fotos guardadas. Cada foto se descarga la primera vez que la ves y ya no se vuelve a pedir. No van en la copia de seguridad.`}}
+let gt;
+async function token(){if(gt&&gt.t>Date.now())return gt.v;
+  if(!self.google?.accounts?.oauth2)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>ko(Error('No se ha podido cargar el acceso de Google'));document.head.append(s)});
+  return new Promise((ok,ko)=>google.accounts.oauth2.initTokenClient({client_id:S.cfg.drive,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return ko(Error('Google ha rechazado el acceso: '+r.error));gt={v:r.access_token,t:Date.now()+(r.expires_in-60)*1e3};ok(gt.v)},error_callback:()=>ko(Error('Se ha cerrado la ventana de Google'))}).requestAccessToken())}
+async function g(u,o={}){const r=await fetch('https://www.googleapis.com/'+u,{...o,headers:{Authorization:'Bearer '+await token(),...o.headers}});if(!r.ok)throw Error('Drive ha respondido con el error '+r.status);return r}
+const gfind=async()=>(await(await g('drive/v3/files?orderBy=modifiedTime%20desc&fields=files(id)&q='+encodeURIComponent(`name='${NAME}' and trashed=false`))).json()).files[0]?.id;
+async function gup(){const id=await gfind(),bd='album'+uid(),meta=id?{}:{name:NAME};
+  await g(`upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${dump()}\r\n--${bd}--`});
+  await done('Copia guardada en Drive')}
+async function gdown(){const id=await gfind();if(!id)throw Error('No hay ninguna copia de esta aplicación en tu Drive');restore(await(await g(`drive/v3/files/${id}?alt=media`)).text())}
+
+/* ---------- Eventos ---------- */
+const A={
+  close:()=>dlg.close(), card:d=>openCard(d.id,location.hash.startsWith('#/album')?ui.id:F.album,d.d), rar:d=>{fr[ui.id]=fr[ui.id]===d.v?'':d.v;pg[ui.id]=0;re()}, newAlbum:()=>albumForm(), nlay:(d,b)=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)),
+  undo:()=>step(ui.id,'u','r'), redo:()=>step(ui.id,'r','u'),
+  mode:d=>{ui.mode=d.v;ui.sel=null;re()}, async spread(d){S.cfg.spread=d.v==='1';await save();re()},
+  async lay(d){const a=alb(ui.id),old=pg[a.id]||0;await mut(a,a=>{const n=per(a)*(a.pages||1);a.lay=d.v;if(a.ids)a.pages=Math.max(1,Math.ceil(Math.max(n,a.ids.length)/per(a)))});pg[a.id]=old;re()},
+  async col(d){await mut(alb(ui.id),a=>{a.bg.color=d.v;delete a.bg.img});re()}, bgPick:()=>$('#bgf').click(), async bgDel(){await mut(alb(ui.id),a=>{delete a.bg.img});re()},
+  async slot(d){const a=alb(ui.id),i=+d.s;if(ui.move){const f=ui.sel;ui.move=false;ui.sel=null;if(f!==i)await swap(a,f,i);return re()}
+    if(a.own[a.ids[i]]){ui.sel=ui.sel===i?null:i;return re()}
+    Object.assign(F,{q:'',set:'',rar:'',dex:0,album:a.id,slot:i});location.hash='#/buscar'},
+  move:()=>{ui.move=true;re()}, unsel:()=>{ui.move=false;ui.sel=null;re()}, async unslot(){const i=ui.sel;ui.sel=null;await mut(alb(ui.id),a=>drop(a,a.ids[i]));re();toast('Carta quitada del álbum. Puedes deshacerlo.')},
+  async addPage(){const a=alb(ui.id),P=per(a),n=(Math.floor((pg[a.id]||0)/P)+1)*P;await mut(a,a=>{if(a.ids.length>n)a.ids.splice(n,0,...Array(P).fill(null));a.pages++});pg[a.id]=n;re()},
+  async delPage(){const a=alb(ui.id),P=per(a),n=Math.floor((pg[a.id]||0)/P)*P,k=a.ids.slice(n,n+P).filter(i=>a.own[i]).length;await mut(a,a=>{for(const i of a.ids.splice(n,P))if(i)delete a.own[i];a.pages=Math.max(1,a.pages-1)});pg[a.id]=Math.max(0,Math.min(n,(a.pages-1)*P));ui.sel=null;re();toast(k?`Hoja ${n/P+1} quitada con ${k} ${k===1?'carta':'cartas'}. Puedes deshacerlo.`:`Hoja ${n/P+1} quitada`)},
+  async saveSet(_,b){const a=alb(ui.id),l=await setCards(a.set,a.g),c=await caches.open('fotos-v1');let i=0,no=0;b.disabled=true;
+    await pool(l,6,async x=>{let ok=false;for(const u of shots(a.g,a.set,x.localId,x.image,x.es,'low')){try{if(await c.match(u)){ok=true;break}const r=await fetch(u);if(r.ok){await c.put(u,r);ok=true;break}}catch{}}ok||no++;b.textContent=`${++i} de ${l.length}`});b.textContent='Fotos guardadas';toast(no?`${l.length-no} fotos guardadas. ${no} no están disponibles.`:'Fotos del set guardadas')},
+  async delPhotos(){await caches.delete('fotos-v1');re();toast('Fotos borradas')},
+  delAlbum:d=>ask('Se elimina el álbum con todas las cartas que has apuntado en él. No se puede deshacer.','Eliminar álbum',async()=>{S.albums=S.albums.filter(a=>a.id!==d.id);await save();location.hash='#/'}),
+  pg:d=>turn(+d.n), more:()=>find(true), prices:refresh,
+  dex:d=>{Object.assign(F,{q:'',set:'',rar:'',dex:+d.id,album:cur?.a||ui.id,slot:null});location.hash='#/buscar'},
+  fillAlbum:()=>{Object.assign(F,{q:'',set:'',rar:'',dex:0,album:ui.id,slot:null});location.hash='#/buscar'},
+  clearSearch:()=>{F.dex=0;re()},
+  async quick(d,b){const a=target();if(!a){$('#dest').focus();return toast('Elige primero a qué álbum quieres añadirla')}
+    b.disabled=true;const c=S.cards[d.id]||await detail(d.id),slot=F.slot,was=qty(a,c.id);await add(a,c,slot);b.disabled=false;
+    toast(`${nm(c)} añadida a «${a.name}»${was?`. Ya tienes ${was+1}.`:''}`);
+    if(slot!=null||F.dex&&a.kind==='pokedex'){F.slot=null;F.dex=0;location.hash='#/album/'+encodeURIComponent(a.id)}else results()},
+  async copyTo(){const a=alb(ui.id),b=alb($('#cpto').value),l=Object.keys(a.own).filter(k=>!b.own[k]&&!fits(b,S.cards[k]));if(!l.length)return toast('No hay cartas nuevas que quepan en ese álbum');
+    await mut(b,b=>{for(const k of l){if(b.ids)put(b,k);b.own[k]=structuredClone(a.own[k])}});toast(`${l.length} ${l.length===1?'carta copiada':'cartas copiadas'} a «${b.name}»`)},
+  async cnt(d){await line(ls=>{ls[+d.i].n+= +d.n});dlg.querySelector(`[data-a=cnt][data-i="${d.i}"][data-n="${d.n}"]`)?.focus()},
+  async addLine(){const a=alb(cur.a),c=cur.c,ls=a.own[cur.k]||[],w=lk(cur.k).g==='w',l0=ls[0]?.l;let line={};
+    if(ls.length){const o=[l0,...(w?Object.keys(WL):[])].flatMap(l=>c.vars.map(v=>({l,v}))).find(o=>!ls.some(x=>x.l===o.l&&x.v===o.v));if(!o)return toast('Ya tienes todas las combinaciones');line=o}
+    await add(a,c,null,line);drawCard()},
+  down(){const u=URL.createObjectURL(new Blob([dump()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`album-cartas-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3);done('Copia descargada')},
+  async share(){const f=new File([dump()],`album-cartas-${today()}.txt`,{type:'text/plain'}); // .json no está permitido al compartir en Chrome
+    if(!navigator.canShare({files:[f]}))throw Error('Este navegador no permite compartir archivos. Usa «Descargar copia».');
+    try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return;throw e}await done('Copia compartida')},
+  up:()=>$('#file').click(), gup, gdown};
+async function refresh(d,b){const l=d.id?Object.keys(alb(d.id).own):Object.keys(S.cards).filter(k=>S.albums.some(a=>a.own[k]));let i=0,bad=0;b.disabled=true;
+  await pool(l,6,async k=>{try{const c=await detail(k,true);if(S.cards[k])S.cards[k]=c}catch{bad++}b.textContent=`${++i} de ${l.length}`});
+  await save();re();toast(bad?`${bad} cartas no se han podido actualizar`:'Precios actualizados')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;try{await A[b.dataset.a](b.dataset,b)}catch(x){b.disabled=false;toast(x instanceof TypeError?'No hay conexión. Inténtalo de nuevo.':x.message)}});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+  if(t.name==='kind'){$('#setl').hidden=t.value!=='set';return}
+  if(t.id==='file'){const f=t.files[0];t.value='';if(f)try{restore(await f.text())}catch(x){toast(x.message)}return}
+  if(t.id==='bgf'){const f=t.files[0];if(f)try{const i=await createImageBitmap(f),k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);await mut(alb(ui.id),a=>{a.bg.img=u});re()}catch{toast('No se ha podido leer esa imagen')}return}
+  switch(d.c){case'fil':fil[ui.id]=t.value;pg[ui.id]=0;re();break;
+   case'page':await turn(+t.value);break;
+   case'frar':fr[ui.id]=t.value;pg[ui.id]=0;re();break;
+   case'dest':F.album=t.value;F.slot=null;if(target()?.kind!=='pokedex')F.dex=0;render(true);break;
+   case'll':await line(ls=>{ls[+d.i].l=t.value});break;case'lv':await line(ls=>{ls[+d.i].v=t.value});break;
+   case'my':{const s=t.value.trim().replace(/[€\s]/g,''),v=+(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);if(s&&!(v>=0&&isFinite(v))){toast('Escribe un precio, por ejemplo 3,50');drawCard();break}await line(ls=>{s?ls[+d.i].my=v:delete ls[+d.i].my});break}
+   case'name':{const v=t.value.trim();if(v)await mut(alb(ui.id),a=>{a.name=v});re();break}
+   case'color':await mut(alb(ui.id),a=>{a.bg.color=t.value;delete a.bg.img});re();break;
+   case'pat':await mut(alb(ui.id),a=>{a.bg.pat=t.value});re();break;
+   case'jump':{const q=t.value.trim().toLowerCase(),i=/^\d+$/.test(q)?+q-1:DEX.findIndex((n,i)=>n.toLowerCase().startsWith(q)||DEXEN[i].toLowerCase().startsWith(q));if(!q||i<0||i>=DEX.length)return toast('No hay ningún Pokémon con ese nombre o número');fil[ui.id]='all';fr[ui.id]='';pg[ui.id]=i;re();break}
+   case'lang':S.cfg.lang=t.value;F.rar='';F.set='';await save();re();break;
+   case'drive':S.cfg.drive=t.value.trim();await save();re();break}});
+document.addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='sf'){F.q=$('#fq').value.trim();F.set=$('#fs').value;F.rar=$('#fr').value;find();document.activeElement.blur()}
+  if(e.target.id==='af'){const fd=new FormData(e.target),name=$('#an').value.trim(),kind=fd.get('kind'),o=$('#as')?.selectedOptions[0];if(kind==='set'&&!o)return toast('Elige un set');
+    const a={id:uid(),kind,lay:$('#af .lay [aria-pressed=true]').dataset.v,bg:{color:COLORS[S.albums.length%8][0],pat:'liso'},name:name||(kind==='set'?o.textContent:kind==='pokedex'?'Pokédex':'Álbum sin nombre')};if(kind==='libre'){a.ids=[];a.pages=2}a.own={};if(kind==='set'){a.set=o.value;a.g=grp();a.total=+o.dataset.t}S.albums.push(a);ui.mode='edit';location.hash='#/album/'+a.id
+    await save();dlg.close()}});
+let sx=null,sy;addEventListener('touchstart',e=>{sx=e.target.closest('.binder')&&e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,b=$('.binder');sx=null;if(!b||Math.abs(dx)<60||Math.abs(dy)>50)return;const n=dx<0?b.dataset.next:b.dataset.prev;if(n==='')return;turn(+n)},{passive:true});
+addEventListener('keydown',e=>{if(dlg.open||e.target.matches?.('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;const b=$('.binder'),n=e.key==='ArrowRight'?b?.dataset.next:e.key==='ArrowLeft'?b?.dataset.prev:'';if(n)turn(+n)});
+let dg=null;const pk=e=>e.target.closest?.('.pk[data-a=slot]');
+addEventListener('dragstart',e=>{const p=pk(e);dg=p?+p.dataset.s:null;if(p){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.dataset.s)}});
+addEventListener('dragover',e=>{const p=pk(e);if(dg===null||!p)return;e.preventDefault();$('.over')?.classList.remove('over');p.classList.add('over')});
+addEventListener('drop',async e=>{const p=pk(e),f=dg;dg=null;if(f===null||!p)return;e.preventDefault();ui.sel=null;if(+p.dataset.s!==f)await swap(alb(ui.id),f,+p.dataset.s);re()});
+addEventListener('dragend',()=>{dg=null;$('.over')?.classList.remove('over')});
+let wide=innerWidth>=860;addEventListener('resize',()=>{if(wide!==(wide=innerWidth>=860)&&!dlg.open)re()});
+(async()=>{try{db=await openDb();const o=await idb('readonly',s=>s.get('state'));if(o?.v===1){await idb('readwrite',s=>s.put(o,'state-v1'));S=norm(structuredClone(o));await save()}else if(o)S=norm(o);navigator.storage?.persist?.()}catch{toast('Este navegador no permite guardar datos. ¿Estás en modo privado?')}
+  render();loadBase().then(()=>{if(!dlg.open&&!document.activeElement?.matches('input,select'))re()}).catch(()=>{});if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script></body></html>
